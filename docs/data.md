@@ -129,6 +129,42 @@ grzybki visualize runs/poland_30_seed42 --reference data/reference/osm_rail_pola
 
 Attribution: © OpenStreetMap contributors, ODbL 1.0.
 
+### Topological rail graph
+
+```bash
+python3 scripts/build_rail_graph.py   # needs grzybki[geo] (pyproj)
+```
+
+This reads the Overpass cache above, with no network access. It writes `data/reference/rail_graph_pl.npz` (arrays) and `rail_graph_pl.json` (line refs, metadata, build report). Load the result with `grzybki.rail.RailGraph.load("data/reference/rail_graph_pl")`.
+
+Nodes are junctions and line ends, with coordinates in EPSG:2180 metres. Each edge is one stretch of line with its polyline, `length_km`, `maxspeed`, `tracks`, `electrified` and `line_refs` (PKP PLK line numbers). `to_csr("length_km" | "time_h")` gives a SciPy shortest-path matrix. `grzybki.rail.topology` builds the graph in these steps:
+
+1. Split ways at shared nodes and way ends.
+2. Contract degree-2 nodes.
+3. Project junctions onto nearby tracks of the same line (within 25 m). Dead ends also close gaps of up to 15 m to any line.
+4. Merge edges of one line between the same two nodes into one edge with `tracks = k`.
+5. Join the ends of same-line edges that run side by side for at least 80% of their length but reach junctions up to 3 km apart in stations.
+6. Keep the largest connected component.
+
+When tracks are joined in series, an edge takes the length-weighted harmonic mean speed, which preserves travel time. It counts as electrified only if every piece is, and it takes the smallest track count. When tracks are merged in parallel, the edge takes the fastest speed, and it counts as electrified if any track is. Requiring a shared `ref` keeps lines that only cross (for example on bridges) apart. Ways tagged only with broad gauge (`gauge=1520`) are dropped by default (`--all-gauges` keeps them). Missing `maxspeed` defaults to 80 km/h on `usage=main` lines and 60 km/h on branch lines; missing `electrified` counts as not electrified. The build report in the JSON sidecar counts each default that was used.
+
+Built from the 15 Nov 2026 cache in about 30 s:
+
+| Quantity | Value |
+| --- | --- |
+| Nodes / edges | 1,601 / 2,412 |
+| Line length | 18,720 km (raw ways: 27,517 km including each track separately) |
+| Multi-track / electrified | 7,215 km / ~12,000 km |
+| Dropped | 354 broad-gauge ways; 19 small components, 282 km |
+| Warszawa Centralna → Kraków Główny | 293 km |
+
+Known limitations:
+
+- About 180 km of line is still counted twice. These are tracks of one line that only partly overlap, because one continues past the other's junction.
+- The dropped components are mostly lines cut off by the national border, such as lines 107/108 in the Bieszczady (linked through Ukraine) and several Sudetes lines (linked through Czechia). Line 55 near Sokołów Podlaski is probably a gap in the OSM data.
+
+Attribution: © OpenStreetMap contributors, ODbL 1.0. The graph is a derived database under the same licence. Keep it in the ignored `data/reference/` and do not commit it.
+
 ### BDOT10k WFS
 
 ```bash

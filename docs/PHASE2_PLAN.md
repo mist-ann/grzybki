@@ -78,6 +78,13 @@ These are small and unblock Phase 2 work:
 
 Expected result: roughly 5–15k nodes and edges. This is cheap for SciPy shortest paths.
 
+**Status (2026-11-29): graph build done (commit 20).** The build gives 1,601 nodes and 2,412 edges, fewer than expected because only junctions and line ends remain. It covers 18,720 km of standard-gauge line, takes about 30 s, and Warszawa Centralna → Kraków Główny comes out at 293 km. Differences from the steps above:
+- Step 3 projects each junction onto nearby tracks of the same line (within 25 m) instead of clustering nodes. An extra corridor step joins the ends of same-line edges that run side by side but reach junctions up to 3 km apart in stations. About 180 km of partial overlap remains.
+- Parallel merge takes the fastest speed and counts the edge as electrified if any track is; joining in series takes the smallest track count.
+- Broad-gauge-only ways (1520 mm, 354 ways) are dropped by default.
+- Dead ends close gaps of up to 15 m to any line.
+- Dropped components total 282 km, mostly lines cut off by the border. Details are in `docs/data.md`.
+
 **Stations:**
 
 - Add `scripts/fetch_osm_stations.py`. Overpass query for `railway=station` and `railway=halt` nodes (with `name`, `uic_ref`, `public_transport`, `train`), clipped to PL. Cache it under `data/reference/`.
@@ -262,7 +269,7 @@ The rule is the same as Phase 1: one logical change per commit, tests and a CLI 
 | 17 | `refactor(problem): Problem protocol, dict metrics, km units` | P2 ✅, P4 ✅ | ✅ Phase 1 outputs byte-identical; metrics in km |
 | 18 | `perf(metrics): scipy csgraph shortest paths` | P3 | ✅ identical metrics on tests; 2.1× faster on poland_30 |
 | 19 | `feat(export): schema v2 with problem kind` | P5 ✅ | ✅ v1 runs still load |
-| 20 | `feat(rail): parse OSM cache and build topological rail graph` | 2A | toy-cache tests; real build < 2 min |
+| 20 | `feat(rail): parse OSM cache and build topological rail graph` | 2A ✅ | ✅ toy-cache tests; real build ~30 s |
 | 21 | `feat(rail): stations, snapping, and station instances` | 2A | `poland_stations_{15,30}.json` load offline |
 | 22 | `feat(rail): gravity demand model` | 2A | `Σ T = 1`; unweighted mode |
 | 23 | `feat(problem): reference subnetwork and real-network metrics` | 2B | toy graph matches hand result |

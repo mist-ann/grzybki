@@ -156,6 +156,12 @@ python3 scripts/fetch_osm_rail.py --out data/reference/osm_rail_poland.geojson
 python3 scripts/fetch_bdot10k.py --out data/reference/bdot10k_wfs.geojson
 ```
 
+The Phase 2 rail graph is built offline from the OSM cache (needs `pip install -e '.[geo]'`):
+
+```bash
+python3 scripts/build_rail_graph.py   # writes data/reference/rail_graph_pl.{npz,json}
+```
+
 OSM data is © OpenStreetMap contributors and available under ODbL 1.0. BDOT10k is open data from GUGiK. Always retain attribution when redistributing derived data.
 
 ## Benchmarks
@@ -184,9 +190,10 @@ src/grzybki/
   fgo/                 # operators, RNG, optimizer, checkpoints
   export/              # schema and JSONL writers
   viz/                 # convergence, network, animation, report
+  rail/                # OSM parsing and the topological rail graph (Phase 2)
   cli.py               # Click entry points
 data/instances/        # fetched Poland ladder and synthetic terminal sets
-scripts/               # OSM/BDOT10k fetchers and benchmark harness
+scripts/               # OSM/BDOT10k fetchers, rail graph build, benchmark harness
 tests/                 # pytest suite
 docs/                  # algorithm, data, and benchmark documentation
 ```
