@@ -139,6 +139,12 @@ Shape similarity, in addition to the score:
 
 **Done when:** `compare` runs on the Phase 1 runs and reports `J_real` against `J_FGO`, and tests verify that the reference subnetwork on a toy graph matches a hand-computed result.
 
+**Status (2026-11-30): 2B done (commits 23–24).** The code is in `problem/reference.py`, `viz/comparison.py` and `grzybki compare`. Both networks are scored in EPSG:2180 km against one baseline built from the instance's terminals; the run's recorded `J` is reported as `J_run`. Real networks score `J_real` ≈ 1.9–2.3 against `J_FGO` ≈ 0.79–0.91; results are in `docs/data.md`. Additions beyond the plan:
+- `--path-weight time_h` builds the reference subnetwork from fastest paths. On `poland_stations_15` it shrinks C from 7,178 to 4,483 km.
+- Overlap is also measured against the full rail network, matching the Phase 1 baseline: 56–62% within 5 km against a 41–43% random control.
+- Spearman correlation is reported for detour ratios as well as path lengths.
+- Access legs to snapped nodes are ignored.
+
 ---
 
 ### 2C. Formulation A: corridor-aware Steiner network
@@ -279,8 +285,8 @@ The rule is the same as Phase 1: one logical change per commit, tests and a CLI 
 | 20 | `feat(rail): parse OSM cache and build topological rail graph` | 2A ✅ | ✅ toy-cache tests; real build ~30 s |
 | 21 | `feat(rail): stations, snapping, and station instances` | 2A ✅ | ✅ `poland_stations_{15,30}.json` load offline |
 | 22 | `feat(rail): gravity demand model` | 2A ✅ | ✅ `Σ T = 1`; unweighted mode |
-| 23 | `feat(problem): reference subnetwork and real-network metrics` | 2B | toy graph matches hand result |
-| 24 | `feat(cli): grzybki compare` | 2B | `J_real` vs `J_FGO` on Phase 1 runs |
+| 23 | `feat(problem): reference subnetwork and real-network metrics` | 2B ✅ | ✅ toy graph matches hand result |
+| 24 | `feat(cli): grzybki compare` | 2B ✅ | ✅ `J_real` vs `J_FGO` on Phase 1 runs |
 | 25 | `feat(problem): cost surface with rail-corridor layer` | 2C | raster builds; lookup tests |
 | 26 | `feat(problem): corridor-aware Steiner decoder` | 2C | `α = 1` reproduces Phase 1 |
 | 27 | `feat(viz): least-cost routing and corridor map` | 2C, 2E | routed links render |

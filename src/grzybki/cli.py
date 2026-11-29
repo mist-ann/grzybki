@@ -161,3 +161,74 @@ def visualize(
         labels=labels,
         outline=outline,
     )
+
+
+@main.command()
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False))
+@click.option(
+    "--rail-graph",
+    default="data/reference/rail_graph_pl",
+    show_default=True,
+    help="Prefix of the rail graph built by scripts/build_rail_graph.py.",
+)
+@click.option(
+    "--out",
+    type=click.Path(dir_okay=False),
+    default=None,
+    help="Output JSON (default: RUN_DIR/comparison.json).",
+)
+@click.option("--figure/--no-figure", default=True, show_default=True)
+@click.option(
+    "--buffer",
+    "buffers",
+    type=float,
+    multiple=True,
+    default=(2.0, 5.0, 10.0),
+    show_default=True,
+    help="Buffer distance in km for overlap shares; repeat for several.",
+)
+@click.option(
+    "--node-radius",
+    "node_radius_m",
+    type=float,
+    default=500.0,
+    show_default=True,
+    help="Snap a terminal to an existing rail node within this many metres.",
+)
+@click.option(
+    "--path-weight",
+    type=click.Choice(["length_km", "time_h"]),
+    default="length_km",
+    show_default=True,
+    help="Shortest paths that define the reference subnetwork.",
+)
+@click.option("--seed", type=int, default=0, show_default=True, help="Seed of the random-segment control.")
+@click.option("--labels/--no-labels", default=True, show_default=True)
+@click.option("--dpi", type=int, default=140, show_default=True)
+def compare(
+    run_dir: str,
+    rail_graph: str,
+    out: str | None,
+    figure: bool,
+    buffers: tuple[float, ...],
+    node_radius_m: float,
+    path_weight: str,
+    seed: int,
+    labels: bool,
+    dpi: int,
+) -> None:
+    """Compare a run's best network with the real rail network."""
+    from .commands import run_compare
+
+    run_compare(
+        run_dir,
+        rail_graph,
+        out,
+        figure=figure,
+        buffers=buffers,
+        node_radius_m=node_radius_m,
+        path_weight=path_weight,
+        seed=seed,
+        labels=labels,
+        dpi=dpi,
+    )

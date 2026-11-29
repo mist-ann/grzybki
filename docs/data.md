@@ -248,6 +248,30 @@ print(comparison["summary"])
 
 `compare_network_to_reference` uses each edge midpoint and reports mean, median, 95th percentile, and maximum distance to the nearest reference polyline. This is a diagnostic, not part of the objective.
 
+## Real-network comparison (`grzybki compare`)
+
+`grzybki.problem.reference` compares a run with the rail graph. It works as follows:
+
+1. Snap each terminal into the rail graph with `snap_points`.
+2. Build the reference subnetwork: the union of the edges on the shortest paths (`length_km`, or `time_h` with `--path-weight`) between all terminal pairs.
+3. Score it with `compute_metrics`. `C` is rail km of the subnetwork (`track_km` also counts each track); `D` uses rail path length over the straight-line distance between the true terminal positions; `FT` counts terminal-separating bridges. `J` uses the same weights and baseline as the FGO side.
+4. Score the FGO network the same way, after moving it from the run's normalized frame to EPSG:2180 km (`network_to_km`).
+
+Access legs from a terminal to its rail node are ignored, so use station instances for a fair comparison; city centres sit 0.8 km from track on average. `D_time` is the mean fastest travel time on the subnetwork divided by straight-line distance at 160 km/h.
+
+Results for seed-42, 20k-evaluation runs, with the rail graph from the 15 Nov 2026 OSM cache:
+
+| Run | J_FGO | J_real | C km FGO / real | D FGO / real | FT FGO / real | FGO within 5 km of reference (random) | ... of full network (random) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `poland_stations_15` | 0.907 | 2.295 | 1,622 / 7,178 | 1.310 / 1.341 | 0.39 / 0.96 | 48% (22%) | 56% (42%) |
+| `poland_stations_30` | 0.911 | 2.148 | 2,216 / 9,128 | 1.372 / 1.335 | 0.39 / 0.97 | 54% (25%) | 61% (41%) |
+| `poland_15` (city centres) | 0.871 | 2.078 | 1,909 / 7,323 | 1.318 / 1.232 | 0.55 / 0.97 | 50% (23%) | 60% (43%) |
+| `poland_30` (city centres) | 0.788 | 1.898 | 2,994 / 10,038 | 1.475 / 1.312 | 0.72 / 0.97 | 56% (27%) | 62% (41%) |
+
+Under this objective, the real network is much more expensive, 4–4.5 times the FGO length. It has about the same detour and far more fault tolerance. With fastest paths (`--path-weight time_h`), the `poland_stations_15` subnetwork shrinks to 4,483 km (`J_real` = 1.598, `D` = 1.380, `FT` = 0.88), because shortest-by-length routes use many slow branch lines. Pair path lengths agree strongly (Spearman 0.80–0.93), but detour ratios do not (about 0.1–0.2).
+
+`J_FGO` matches the run's own `J` within 0.001 for runs made after the 15 Nov 2026 projection fix. The old `poland_30_seed42` run was optimized in the earlier anisotropic frame, so rescoring it in km gives 0.788 instead of its recorded 0.833.
+
 ## Data hygiene
 
 - Do not commit large raw downloads; `data/reference/` is ignored.

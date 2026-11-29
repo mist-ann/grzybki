@@ -8,7 +8,13 @@ import click
 import numpy as np
 
 from .config import FGOConfig, ObjectiveWeights
-from .export.schema import SCHEMA_VERSION, manifest_payload, summary_payload, utc_now
+from .export.schema import (
+    SCHEMA_VERSION,
+    manifest_payload,
+    summary_payload,
+    utc_now,
+    write_json,
+)
 from .export.writer import RunWriter, load_run
 from .fgo.optimizer import FGOOptimizer, load_checkpoint
 from .problem.comparison import load_geojson_lines, project_lines
@@ -168,14 +174,7 @@ def run_visualize(
     instance = _instance_from_manifest(manifest)
     problem = _problem_from_manifest(manifest, instance)
 
-    best_vector = None
-    if best is not None:
-        best_vector = best.get("best_vector")
-    if best_vector is None and summary is not None:
-        best_vector = summary.get("best_vector")
-    if best_vector is None:
-        raise click.ClickException("run does not contain a best vector")
-    decoded = problem.decode(np.asarray(best_vector, dtype=float))
+    decoded = problem.decode(_best_vector(best, summary))
 
     output = Path(out_dir) if out_dir is not None else Path(run_dir) / "figures"
     output.mkdir(parents=True, exist_ok=True)
@@ -242,6 +241,115 @@ def run_visualize(
 
     for label, path in images.items():
         click.echo(f"{label}: {path}")
+
+
+def run_compare(
+    run_dir: str,
+    rail_graph: str,
+    out: str | None,
+    *,
+    figure: bool = True,
+    buffers: tuple[float, ...] = (2.0, 5.0, 10.0),
+    node_radius_m: float = 500.0,
+    path_weight: str = "length_km",
+    seed: int = 0,
+    labels: bool = True,
+    dpi: int = 140,
+) -> None:
+    from .problem.reference import compare_with_rail, network_to_km
+    from .rail import RailGraph, to_epsg2180
+    from .viz.comparison import plot_comparison
+
+    try:
+        artifacts = load_run(run_dir)
+    except ValueError as error:
+        raise click.ClickException(f"cannot read run {run_dir}: {error}") from error
+    instance = _instance_from_manifest(artifacts.manifest)
+    problem = _problem_from_manifest(artifacts.manifest, instance)
+    if not all(terminal.has_lonlat for terminal in instance.terminals):
+        raise click.ClickException("compare needs an instance with lon/lat terminals")
+    if instance.projection is None:
+        raise click.ClickException("run instance has no projection")
+    decoded = problem.decode(_best_vector(artifacts.best, artifacts.summary))
+
+    try:
+        rail = RailGraph.load(rail_graph)
+    except FileNotFoundError as error:
+        raise click.ClickException(
+            f"rail graph not found: {rail_graph} (run scripts/build_rail_graph.py)"
+        ) from error
+    try:
+        lonlat = instance.lonlat
+        terminal_xy_m = to_epsg2180(lonlat[:, 0], lonlat[:, 1])
+        fgo_km = network_to_km(decoded.graph, instance.projection, terminal_xy_m)
+        comparison = compare_with_rail(
+            rail,
+            terminal_xy_m,
+            fgo_km,
+            problem.weights,
+            names=instance.names,
+            buffers_km=buffers,
+            path_weight=path_weight,
+            node_radius_m=node_radius_m,
+            seed=seed,
+        )
+    except (RuntimeError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+
+    payload = {
+        "schema_version": 1,
+        "created_at": utc_now(),
+        "run_dir": str(run_dir),
+        "instance": instance.name,
+        "rail_graph": {
+            "path": str(rail_graph),
+            "osm_timestamp": rail.metadata.get("osm_timestamp"),
+            "total_km": rail.total_km,
+            "attribution": rail.metadata.get("attribution"),
+        },
+        "J_run": decoded.score,
+        **comparison.to_dict(),
+    }
+    out_path = Path(out) if out is not None else Path(run_dir) / "comparison.json"
+    write_json(out_path, payload)
+    click.echo(f"comparison: {out_path}")
+    if figure:
+        figure_path = plot_comparison(
+            comparison,
+            Path(run_dir) / "figures" / "comparison.png",
+            title=f"FGO vs real rail: {instance.name}",
+            labels=labels,
+            dpi=dpi,
+        )
+        click.echo(f"figure: {figure_path}")
+
+    fgo, real = comparison.fgo_metrics, comparison.real_metrics
+    click.echo(f"{'':6s}{'FGO':>9s}{'real':>9s}")
+    for label, a, b, fmt in [
+        ("J", fgo.objective, real.objective, ".4f"),
+        ("C km", fgo.cost, real.cost, ".0f"),
+        ("D", fgo.detour, real.detour, ".4f"),
+        ("FT", fgo.fault_tolerance, real.fault_tolerance, ".4f"),
+    ]:
+        click.echo(f"{label:6s}{a:9{fmt}}{b:9{fmt}}")
+    overlap = comparison.overlap
+    for key, share in overlap["precision"].items():
+        control = overlap["random_control"].get(key)
+        control_text = "n/a" if control is None else f"{control:.0%}"
+        click.echo(
+            f"FGO length within {key} of real: {share:.0%} "
+            f"(random {control_text}); real within {key} of FGO: "
+            f"{overlap['recall'][key]:.0%}"
+        )
+
+
+def _best_vector(best: dict[str, Any] | None, summary: dict[str, Any] | None) -> np.ndarray:
+    vector = best.get("best_vector") if best is not None else None
+    if vector is None and summary is not None:
+        vector = summary.get("best_vector")
+    if vector is None:
+        raise click.ClickException("run does not contain a best vector")
+    return np.asarray(vector, dtype=float)
 
 
 def _resolve_instance_path(value: str) -> Path:

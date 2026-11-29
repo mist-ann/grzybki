@@ -112,6 +112,23 @@ grzybki visualize RUN_DIR [OPTIONS]
 | `--labels/--no-labels` | on | Label terminals with their names; labels are placed to avoid each other and the nodes |
 | `--outline/--no-outline` | on | Draw the Poland border (Natural Earth, bundled) when most terminals fall inside it |
 
+### `compare`
+
+```text
+grzybki compare RUN_DIR [--rail-graph data/reference/rail_graph_pl] [OPTIONS]
+```
+
+This scores the run's best network and the real rail network with the same `C`, `D`, `FT` and `J`. Both are scored in EPSG:2180 km against one terminal-MST baseline, so `J = 1` is still the terminal-only MST. It writes `RUN_DIR/comparison.json` and `RUN_DIR/figures/comparison.png`, and needs the rail graph from `scripts/build_rail_graph.py` plus `pyproj`. The real side is the *reference subnetwork*: the union of rail edges on the shortest paths between all terminal pairs. The output also includes buffer overlap (the share of FGO length within 2/5/10 km of real track, and the reverse) against a random-segment control, and Spearman agreement of pair path lengths.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--rail-graph PREFIX` | `data/reference/rail_graph_pl` | Rail graph to compare with |
+| `--path-weight` | `length_km` | `length_km` (shortest) or `time_h` (fastest) paths define the reference subnetwork |
+| `--buffer KM` | `2 5 10` | Overlap buffer distances; repeat the option |
+| `--node-radius M` | `500` | Snap a terminal to a rail node within this distance, else split the nearest edge |
+| `--out PATH` | `RUN_DIR/comparison.json` | Output JSON |
+| `--figure/--no-figure`, `--labels/--no-labels`, `--dpi`, `--seed` | on, on, 140, 0 | Figure and random-control settings |
+
 ## Run artifacts
 
 ```text
