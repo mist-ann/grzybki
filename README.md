@@ -156,11 +156,15 @@ python3 scripts/fetch_osm_rail.py --out data/reference/osm_rail_poland.geojson
 python3 scripts/fetch_bdot10k.py --out data/reference/bdot10k_wfs.geojson
 ```
 
-The Phase 2 rail graph is built offline from the OSM cache (needs `pip install -e '.[geo]'`):
+Phase 2 data (needs `pip install -e '.[geo]'`): the rail graph is built offline from the OSM cache, and station instances from the station and GeoNames caches:
 
 ```bash
-python3 scripts/build_rail_graph.py   # writes data/reference/rail_graph_pl.{npz,json}
+python3 scripts/build_rail_graph.py          # writes data/reference/rail_graph_pl.{npz,json}
+python3 scripts/fetch_osm_stations.py --bbox  # caches data/reference/osm_stations_poland.json
+python3 scripts/build_station_instance.py     # writes data/instances/poland_stations_{15,30}.json
 ```
+
+`poland_stations_{15,30}` are committed: the main railway station of each Phase 1 city, with city populations in `metadata.population` for the gravity demand model (`grzybki.rail.demand`).
 
 OSM data is © OpenStreetMap contributors and available under ODbL 1.0. BDOT10k is open data from GUGiK. Always retain attribution when redistributing derived data.
 
@@ -190,7 +194,7 @@ src/grzybki/
   fgo/                 # operators, RNG, optimizer, checkpoints
   export/              # schema and JSONL writers
   viz/                 # convergence, network, animation, report
-  rail/                # OSM parsing and the topological rail graph (Phase 2)
+  rail/                # OSM parsing, rail graph, stations, demand (Phase 2)
   cli.py               # Click entry points
 data/instances/        # fetched Poland ladder and synthetic terminal sets
 scripts/               # OSM/BDOT10k fetchers, rail graph build, benchmark harness

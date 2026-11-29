@@ -165,6 +165,25 @@ Known limitations:
 
 Attribution: © OpenStreetMap contributors, ODbL 1.0. The graph is a derived database under the same licence. Keep it in the ignored `data/reference/` and do not commit it.
 
+### Stations and station instances
+
+```bash
+python3 scripts/fetch_osm_stations.py --bbox --endpoint https://overpass.kumi.systems/api/interpreter
+python3 scripts/build_station_instance.py      # writes data/instances/poland_stations_{15,30}.json
+```
+
+`fetch_osm_stations.py` caches every `railway=station|halt` (nodes, ways and relations, reduced to centre points) as `data/reference/osm_stations_poland.json`. In November 2026, overpass-api.de did not respond, and the country-area query timed out on the mirror. The `--bbox` query of Poland's bounding box worked on the kumi mirror. It returned 5,979 named stations and halts, including some just across the border, but the mirror's data was from 31 May 2026. `grzybki.rail.stations.parse_stations` drops metro, tram and similar `station=*` types.
+
+`build_station_instance.py` replaces each city of `poland_15` / `poland_30` with its main station. Stations are chosen from the `MAIN_STATIONS` table in `grzybki.rail.stations` (for example Warsaw → Warszawa Centralna, Łódź → Łódź Fabryczna, Ruda Śląska → Ruda Chebzie, Wałbrzych → Wałbrzych Miasto); other cities fall back to a "Główny/Główna" or same-name station within 15 km. City populations come from the cached GeoNames dump (`data/reference/geonames_PL.zip`), matched by name and position. The script makes no network requests. The station instances have the usual instance format, plus per-terminal lists in terminal order: `metadata.city`, `metadata.population` and `metadata.station_id` (`node/…`). `poland_stations_15` is a prefix of `poland_stations_30`. These small files are committed, with OSM and GeoNames attribution in their `license` field.
+
+If the rail graph exists, the script also snaps each station to it with `grzybki.rail.stations.snap_points`. A station reuses the nearest node within 500 m; otherwise it splits the nearest edge, and the edge length is shared in proportion to the geometry. All 30 stations snap within 460 m (22 to existing nodes, 8 by splitting an edge), and Warszawa Centralna → Kraków Główny is 293 km.
+
+Populations are GeoNames values; some are rounded (Gdynia 257,000, Tychy 130,000). GUS figures would be more authoritative.
+
+### Demand
+
+`grzybki.rail.demand.instance_demand(instance)` returns the gravity matrix `T_ij = P_i P_j / d_ij^γ`. Here `P` is `metadata.population`, `d` is the great-circle distance in km (raised to at least 1 km), and γ = 1 by default. The matrix is symmetric with a zero diagonal and `T.sum() == 1`, so a demand-weighted mean of a pair quantity `x` is `(T * x).sum()`. `weighted=False` gives every pair the same weight, matching Phase 1's unweighted `D`. With γ = 1 on `poland_stations_30`, the top pairs are Warszawa–Łódź (3.2% of demand), Katowice–Sosnowiec (2.8%) and Gdańsk–Gdynia (2.2%). The eight Upper Silesian cities together take 22.6%, so choose γ with care for demand-weighted objectives.
+
 ### BDOT10k WFS
 
 ```bash

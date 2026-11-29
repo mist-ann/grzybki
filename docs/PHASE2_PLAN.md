@@ -100,6 +100,13 @@ Expected result: roughly 5–15k nodes and edges. This is cheap for SciPy shorte
 - Populations come from GUS (city population). Curate them into the instance file, so the code needs no network access.
 - Unweighted demand (`T_ij` constant) must remain available. Phase 1's `D` is unweighted, and the 2B comparison needs both.
 
+**Status (2026-11-29): 2A done.** The station instances `poland_stations_{15,30}` are committed; every station snaps within 460 m of the graph, and Warszawa Centralna → Kraków Główny is 293 km. Differences from the plan:
+- Populations come from GeoNames instead of GUS. The pipeline already used it, but some values are rounded.
+- The station download used the Overpass bounding-box query on the kumi mirror (data from 31 May 2026), because overpass-api.de was down.
+- The city → station mapping is a curated table, `MAIN_STATIONS`, with a name-based fallback.
+- Gravity distances are great-circle km, so demand needs no pyproj.
+- The GTFS fetcher was skipped (optional).
+
 **Done when:** `scripts/build_rail_graph.py` turns the existing cache into `data/reference/rail_graph_pl.{npz,json}` in under 2 minutes, and all of the following hold:
 - Tests on a tiny hand-made Overpass JSON cover junction splitting, parallel-track merge, degree-2 contraction and missing tags.
 - Station instances load offline.
@@ -270,8 +277,8 @@ The rule is the same as Phase 1: one logical change per commit, tests and a CLI 
 | 18 | `perf(metrics): scipy csgraph shortest paths` | P3 | ✅ identical metrics on tests; 2.1× faster on poland_30 |
 | 19 | `feat(export): schema v2 with problem kind` | P5 ✅ | ✅ v1 runs still load |
 | 20 | `feat(rail): parse OSM cache and build topological rail graph` | 2A ✅ | ✅ toy-cache tests; real build ~30 s |
-| 21 | `feat(rail): stations, snapping, and station instances` | 2A | `poland_stations_{15,30}.json` load offline |
-| 22 | `feat(rail): gravity demand model` | 2A | `Σ T = 1`; unweighted mode |
+| 21 | `feat(rail): stations, snapping, and station instances` | 2A ✅ | ✅ `poland_stations_{15,30}.json` load offline |
+| 22 | `feat(rail): gravity demand model` | 2A ✅ | ✅ `Σ T = 1`; unweighted mode |
 | 23 | `feat(problem): reference subnetwork and real-network metrics` | 2B | toy graph matches hand result |
 | 24 | `feat(cli): grzybki compare` | 2B | `J_real` vs `J_FGO` on Phase 1 runs |
 | 25 | `feat(problem): cost surface with rail-corridor layer` | 2C | raster builds; lookup tests |

@@ -1,0 +1,263 @@
+{
+  "name": "poland_stations_30",
+  "description": "Main railway stations of the 30 largest Polish cities (the cities of poland_30).",
+  "source": "Stations: OpenStreetMap railway=station via Overpass (OSM data 2026-05-31T22:37:44Z). Populations: GeoNames Poland dump, retrieved 2026-11-29. See docs/data.md.",
+  "license": "Station coordinates © OpenStreetMap contributors, ODbL 1.0; populations GeoNames, CC BY 4.0. Attribution required.",
+  "crs": "EPSG:4326",
+  "terminals": [
+    {
+      "name": "Warszawa Centralna",
+      "lon": 21.00316,
+      "lat": 52.22882
+    },
+    {
+      "name": "Kraków Główny",
+      "lon": 19.94789,
+      "lat": 50.06842
+    },
+    {
+      "name": "Wrocław Główny",
+      "lon": 17.03795,
+      "lat": 51.09792
+    },
+    {
+      "name": "Łódź Fabryczna",
+      "lon": 19.46961,
+      "lat": 51.76955
+    },
+    {
+      "name": "Poznań Główny",
+      "lon": 16.91158,
+      "lat": 52.40163
+    },
+    {
+      "name": "Gdańsk Główny",
+      "lon": 18.64419,
+      "lat": 54.35643
+    },
+    {
+      "name": "Szczecin Główny",
+      "lon": 14.54941,
+      "lat": 53.41824
+    },
+    {
+      "name": "Lublin Główny",
+      "lon": 22.56896,
+      "lat": 51.23129
+    },
+    {
+      "name": "Bydgoszcz Główna",
+      "lon": 17.9916,
+      "lat": 53.13529
+    },
+    {
+      "name": "Białystok",
+      "lon": 23.13544,
+      "lat": 53.13362
+    },
+    {
+      "name": "Katowice",
+      "lon": 19.01715,
+      "lat": 50.25761
+    },
+    {
+      "name": "Gdynia Główna",
+      "lon": 18.52683,
+      "lat": 54.52179
+    },
+    {
+      "name": "Częstochowa",
+      "lon": 19.12097,
+      "lat": 50.80843
+    },
+    {
+      "name": "Sosnowiec Główny",
+      "lon": 19.12639,
+      "lat": 50.27895
+    },
+    {
+      "name": "Radom Główny",
+      "lon": 21.15538,
+      "lat": 51.39092
+    },
+    {
+      "name": "Gliwice",
+      "lon": 18.67704,
+      "lat": 50.30116
+    },
+    {
+      "name": "Rzeszów Główny",
+      "lon": 22.00609,
+      "lat": 50.04299
+    },
+    {
+      "name": "Toruń Główny",
+      "lon": 18.61465,
+      "lat": 53.00012
+    },
+    {
+      "name": "Kielce Główne",
+      "lon": 20.61793,
+      "lat": 50.87431
+    },
+    {
+      "name": "Zabrze",
+      "lon": 18.78713,
+      "lat": 50.3053
+    },
+    {
+      "name": "Bytom",
+      "lon": 18.91528,
+      "lat": 50.34302
+    },
+    {
+      "name": "Bielsko-Biała Główna",
+      "lon": 19.04532,
+      "lat": 49.82986
+    },
+    {
+      "name": "Olsztyn Główny",
+      "lon": 20.49767,
+      "lat": 53.78574
+    },
+    {
+      "name": "Ruda Chebzie",
+      "lon": 18.87802,
+      "lat": 50.30381
+    },
+    {
+      "name": "Rybnik",
+      "lon": 18.54797,
+      "lat": 50.0891
+    },
+    {
+      "name": "Tychy",
+      "lon": 18.96418,
+      "lat": 50.13577
+    },
+    {
+      "name": "Opole Główne",
+      "lon": 17.92721,
+      "lat": 50.66165
+    },
+    {
+      "name": "Elbląg",
+      "lon": 19.41555,
+      "lat": 54.15098
+    },
+    {
+      "name": "Płock",
+      "lon": 19.71265,
+      "lat": 52.55271
+    },
+    {
+      "name": "Wałbrzych Miasto",
+      "lon": 16.28523,
+      "lat": 50.78623
+    }
+  ],
+  "metadata": {
+    "generator": "build_station_instance",
+    "cities_instance": "poland_30",
+    "city": [
+      "Warsaw",
+      "Kraków",
+      "Wrocław",
+      "Łódź",
+      "Poznań",
+      "Gdańsk",
+      "Szczecin",
+      "Lublin",
+      "Bydgoszcz",
+      "Białystok",
+      "Katowice",
+      "Gdynia",
+      "Częstochowa",
+      "Sosnowiec",
+      "Radom",
+      "Gliwice",
+      "Rzeszów",
+      "Toruń",
+      "Kielce",
+      "Zabrze",
+      "Bytom",
+      "Bielsko-Biala",
+      "Olsztyn",
+      "Ruda Śląska",
+      "Rybnik",
+      "Tychy",
+      "Opole",
+      "Elbląg",
+      "Płock",
+      "Wałbrzych"
+    ],
+    "population": [
+      1702139,
+      816614,
+      672545,
+      639890,
+      536151,
+      487371,
+      395513,
+      336339,
+      330038,
+      295683,
+      286960,
+      257000,
+      248125,
+      227295,
+      226794,
+      198835,
+      198317,
+      196935,
+      192468,
+      192177,
+      189186,
+      176515,
+      169793,
+      146189,
+      142510,
+      130000,
+      127676,
+      127558,
+      127474,
+      127431
+    ],
+    "station_id": [
+      "node/9814916146",
+      "node/206270454",
+      "node/155479759",
+      "node/4304797718",
+      "node/646734838",
+      "node/3784638270",
+      "node/4005504572",
+      "node/3457415162",
+      "node/3437310369",
+      "node/3298971170",
+      "node/3246621282",
+      "node/1964369654",
+      "node/3455672306",
+      "node/3455731172",
+      "node/3444788281",
+      "node/2987517884",
+      "node/3438299348",
+      "node/1013299074",
+      "node/1953748941",
+      "node/2987517885",
+      "node/454205962",
+      "node/563872204",
+      "node/131851982",
+      "node/3673281598",
+      "node/2480151502",
+      "node/3689310738",
+      "node/3374664234",
+      "node/413346673",
+      "node/1991734621",
+      "node/842079165"
+    ],
+    "selection": "Main station per city from grzybki.rail.stations.MAIN_STATIONS, else a 'Główny/Główna' or same-name station within 15 km.",
+    "population_source": "GeoNames PL.zip, retrieved 2026-11-29",
+    "station_source": "OpenStreetMap, data timestamp 2026-05-31T22:37:44Z",
+    "notes": "Per-terminal lists (city, population, station_id) follow terminal order."
+  }
+}
