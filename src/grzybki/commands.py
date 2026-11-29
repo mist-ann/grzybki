@@ -155,7 +155,10 @@ def run_visualize(
     labels: bool = True,
     outline: bool = True,
 ) -> None:
-    artifacts = load_run(run_dir)
+    try:
+        artifacts = load_run(run_dir)
+    except ValueError as error:
+        raise click.ClickException(f"cannot read run {run_dir}: {error}") from error
     manifest = artifacts.manifest
     summary = artifacts.summary
     best = artifacts.best
@@ -163,10 +166,7 @@ def run_visualize(
         raise click.ClickException("run has no best solution or summary")
 
     instance = _instance_from_manifest(manifest)
-    problem_data = manifest.get("problem", {})
-    steiner_count = int(problem_data.get("K", instance.n - 2))
-    weights = ObjectiveWeights.from_dict(problem_data.get("weights", {}))
-    problem = NetworkProblem(instance, steiner_count, weights)
+    problem = _problem_from_manifest(manifest, instance)
 
     best_vector = None
     if best is not None:
@@ -300,6 +300,19 @@ def _instance_from_manifest(manifest: dict[str, Any]) -> Instance:
         projection = manifest.get("instance", {}).get("projection", {})
         instance.project(method=projection.get("method", "equirectangular"))
     return instance
+
+
+def _problem_from_manifest(
+    manifest: dict[str, Any], instance: Instance
+) -> NetworkProblem:
+    """Rebuild the run's problem; ``manifest`` must come from ``load_run``."""
+    problem_data = manifest["problem"]
+    kind = problem_data["kind"]
+    if kind != NetworkProblem.kind:
+        raise click.ClickException(
+            f"visualize does not support problem kind {kind!r} yet"
+        )
+    return NetworkProblem.from_dict(problem_data, instance)
 
 
 def _reference_payload(lines: list[np.ndarray]) -> dict[str, Any] | None:

@@ -118,6 +118,21 @@ class NetworkProblem:
             "km_per_unit": self._km_per_unit,
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any], instance: Instance) -> "NetworkProblem":
+        """Rebuild from :meth:`to_dict` output and the run's instance.
+
+        Baselines and ``km_per_unit`` are recomputed from ``instance``. A
+        missing ``K`` defaults to ``n - 2`` and missing weights to the
+        defaults, as for runs that recorded neither.
+        """
+        kind = data.get("kind", cls.kind)
+        if kind != cls.kind:
+            raise ValueError(f"expected problem kind {cls.kind!r}, got {kind!r}")
+        K = int(data["K"]) if data.get("K") is not None else instance.n - 2
+        weights = ObjectiveWeights.from_dict(data.get("weights") or {})
+        return cls(instance, K, weights)
+
 
 def decode(
     vector: np.ndarray,

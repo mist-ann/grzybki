@@ -63,7 +63,8 @@ def test_optimize_and_visualize_end_to_end(tmp_path) -> None:
     assert len(artifacts.history) == 20
     assert artifacts.snapshots
     assert artifacts.best is not None
-    assert artifacts.manifest["schema_version"] == 1
+    assert artifacts.manifest["schema_version"] == 2
+    assert artifacts.manifest["problem"]["kind"] == "euclidean"
     assert artifacts.manifest["extra"]["instance"]["name"] == "tiny"
     assert len(artifacts.best["best"]["graph"]["edges"]) > 0
 
@@ -226,3 +227,70 @@ def test_instance_option_and_name_resolution(tmp_path) -> None:
     )
     assert result.exit_code == 0, result.output
     assert (tmp_path / "run_name" / "best.json").exists()
+
+
+def _optimize_tiny(tmp_path: Path) -> Path:
+    instance_path = _make_instance(tmp_path / "tiny.json")
+    run_dir = tmp_path / "run"
+    result = CliRunner().invoke(
+        main,
+        [
+            "optimize",
+            str(instance_path),
+            "--out",
+            str(run_dir),
+            "--seed",
+            "5",
+            "--population",
+            "6",
+            "--max-evals",
+            "12",
+            "--K",
+            "2",
+            "--snapshot-interval",
+            "6",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    return run_dir
+
+
+def _edit_manifest(run_dir: Path, edit) -> None:
+    path = run_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    edit(manifest)
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def _visualize(run_dir: Path, out: Path):
+    return CliRunner().invoke(
+        main,
+        ["visualize", str(run_dir), "--out", str(out), "--no-animation", "--dpi", "40"],
+    )
+
+
+def test_visualize_reads_v1_run(tmp_path) -> None:
+    run_dir = _optimize_tiny(tmp_path)
+
+    def to_v1(manifest: dict) -> None:
+        manifest["schema_version"] = 1
+        del manifest["problem"]["kind"]
+
+    _edit_manifest(run_dir, to_v1)
+    result = _visualize(run_dir, tmp_path / "figures")
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / "figures" / "network.png").exists()
+
+
+def test_visualize_rejects_unknown_kind_and_version(tmp_path) -> None:
+    run_dir = _optimize_tiny(tmp_path)
+
+    _edit_manifest(run_dir, lambda m: m["problem"].update(kind="corridor"))
+    result = _visualize(run_dir, tmp_path / "figures")
+    assert result.exit_code != 0
+    assert "problem kind 'corridor'" in result.output
+
+    _edit_manifest(run_dir, lambda m: m.update(schema_version=99))
+    result = _visualize(run_dir, tmp_path / "figures")
+    assert result.exit_code != 0
+    assert "schema version 99" in result.output

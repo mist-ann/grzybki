@@ -132,6 +132,8 @@ runs/<run>/
     report.html
 ```
 
+The run schema is version 2: `manifest.json` stores `problem.kind` (currently always `euclidean`) next to the problem's parameters (`K`, weights, MST baseline). Version 1 runs, written before `kind` existed, still load and are treated as `euclidean`. A run with an unknown schema version or problem kind fails with an error.
+
 `history.jsonl` records include `t`, `iteration`, `phase`, `operator`, `accepted`, `score`, `best_score`, and optional `details.metrics` plus `details.theta`. With `--save-vectors`, each record also includes the candidate `vector`.
 
 ## Data

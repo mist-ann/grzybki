@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from grzybki.config import ObjectiveWeights
 from grzybki.problem import (
     DecodedNetwork,
     Evaluation,
@@ -100,3 +101,16 @@ def test_evaluate_returns_evaluation_matching_decode() -> None:
         "metrics": decoded.metrics.to_dict(),
         "theta": decoded.theta,
     }
+
+
+def test_network_problem_from_dict_round_trip() -> None:
+    instance = synthetic_instance("uniform", 6, seed=3)
+    problem = NetworkProblem(instance, K=3, weights=ObjectiveWeights(0.5, 0.3, 0.2))
+    rebuilt = NetworkProblem.from_dict(problem.to_dict(), instance)
+    assert rebuilt.to_dict() == problem.to_dict()
+
+    defaults = NetworkProblem.from_dict({"kind": "euclidean"}, instance)
+    assert defaults.K == instance.n - 2
+    assert defaults.weights == ObjectiveWeights()
+    with pytest.raises(ValueError):
+        NetworkProblem.from_dict({"kind": "corridor", "K": 3}, instance)

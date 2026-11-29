@@ -9,6 +9,7 @@ from .schema import (
     read_json,
     read_jsonl,
     to_jsonable,
+    upgrade_manifest,
     write_json,
     write_jsonl_line,
 )
@@ -84,8 +85,13 @@ class RunWriter:
 
 
 def load_run(run_dir: str | Path) -> RunArtifacts:
+    """Read a run directory; older schema versions are upgraded in memory.
+
+    Raises:
+        ValueError: the manifest's schema version is missing or unsupported.
+    """
     path = Path(run_dir)
-    manifest = read_json(path / "manifest.json")
+    manifest = upgrade_manifest(read_json(path / "manifest.json"))
     summary_path = path / "summary.json"
     best_path = path / "best.json"
     summary = read_json(summary_path) if summary_path.exists() else None
