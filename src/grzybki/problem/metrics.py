@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Any, Iterable
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -67,6 +67,31 @@ class Metrics:
             data["C_km"] = self.cost * self.km_per_unit
             data["C_mst_km"] = self.cost_mst * self.km_per_unit
         return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Metrics":
+        """Inverse of :meth:`to_dict`; derived ``*_km`` fields are recomputed.
+
+        A ``None`` value stands for a non-finite number, which JSON export
+        writes as ``null`` (for example ``D`` of a disconnected network).
+        """
+
+        def number(key: str) -> float:
+            value = data[key]
+            return float("inf") if value is None else float(value)
+
+        km_per_unit = data.get("km_per_unit")
+        return cls(
+            cost=number("C"),
+            detour=number("D"),
+            fault_tolerance=number("FT"),
+            objective=number("J"),
+            cost_mst=number("C_mst"),
+            detour_mst=number("D_mst"),
+            edge_count=int(data["edge_count"]),
+            extra_edge_count=int(data["extra_edge_count"]),
+            km_per_unit=None if km_per_unit is None else float(km_per_unit),
+        )
 
 
 def terminal_mst_baseline(terminals: np.ndarray) -> MSTBaseline:

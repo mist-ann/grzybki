@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from grzybki.problem import NetworkProblem, synthetic_instance
 from grzybki.viz import (
@@ -13,7 +14,7 @@ from grzybki.viz import (
 def test_visualization_outputs(tmp_path) -> None:
     problem = NetworkProblem(synthetic_instance("uniform", 6, seed=2), K=2)
     vector = np.asarray([0.2, 0.3, 0.6, 0.7, 0.4])
-    decoded = problem.evaluate(vector)
+    decoded = problem.decode(vector)
 
     network_path = plot_decoded(decoded, tmp_path / "network.png")
     assert network_path.exists() and network_path.stat().st_size > 0
@@ -76,7 +77,7 @@ def test_basemap_for_polish_instance(tmp_path) -> None:
     assert x0 < 0.2 and x1 > 0.8 and y0 < 0.2 and y1 > 0.8
 
     problem = NetworkProblem(instance, K=2)
-    decoded = problem.evaluate(np.full(problem.dimension, 0.5))
+    decoded = problem.decode(np.full(problem.dimension, 0.5))
     path = plot(decoded, tmp_path / "network.png", basemap=basemap, dpi=60)
     assert path.exists() and path.stat().st_size > 0
 
@@ -108,3 +109,14 @@ def test_labels_avoid_each_other() -> None:
         for j in range(i + 1, 3):
             assert not boxes[i].overlaps(boxes[j])
     plt.close(fig)
+
+
+def test_plot_metrics_custom_keys(tmp_path) -> None:
+    history = [
+        {"t": index + 1, "details": {"metrics": {"cost": 2.0 - index, "time": 1.0}}}
+        for index in range(4)
+    ]
+    path = plot_metrics(history, tmp_path / "custom.png", keys=["cost", "time", "cost"])
+    assert path.exists() and path.stat().st_size > 0
+    with pytest.raises(ValueError):
+        plot_metrics(history, tmp_path / "missing.png")

@@ -5,7 +5,7 @@ import pytest
 
 from grzybki.config import FGOConfig
 from grzybki.fgo import FGOOptimizer, load_checkpoint, save_checkpoint
-from grzybki.problem import NetworkProblem, synthetic_instance
+from grzybki.problem import Evaluation, NetworkProblem, Problem, synthetic_instance
 
 
 def sphere(vector: np.ndarray) -> float:
@@ -133,4 +133,50 @@ def test_network_problem_integration() -> None:
     assert result.best_details["metrics"]["J"] == pytest.approx(result.best_score)
     assert result.snapshots[-1]["best_details"]["metrics"]["J"] == pytest.approx(
         result.best_score
+    )
+
+
+class QuadraticProblem:
+    """Minimal non-network problem with its own metric set."""
+
+    kind = "quadratic"
+
+    def __init__(self, dimension: int) -> None:
+        self._dimension = dimension
+
+    @property
+    def dimension(self) -> int:
+        return self._dimension
+
+    def evaluate(self, vector: np.ndarray) -> Evaluation:
+        distance = float(np.sum((vector - 0.25) ** 2))
+        return Evaluation(
+            score=distance,
+            metrics={"distance": distance, "spread": float(np.ptp(vector))},
+            extra={"note": "q"},
+        )
+
+    def to_dict(self) -> dict:
+        return {"kind": self.kind, "dimension": self._dimension}
+
+
+def test_optimizer_records_generic_evaluation_details() -> None:
+    problem = QuadraticProblem(3)
+    assert isinstance(problem, Problem)
+    config = FGOConfig(
+        population_size=6,
+        max_evals=30,
+        seed=5,
+        snapshot_interval=10,
+        checkpoint_interval=0,
+    )
+    result = FGOOptimizer(problem.evaluate, problem.dimension, config).run()
+    assert result.best_details is not None
+    assert set(result.best_details) == {"metrics", "note"}
+    assert result.best_details["metrics"]["distance"] == pytest.approx(
+        result.best_score
+    )
+    assert all(
+        set(record["details"]["metrics"]) == {"distance", "spread"}
+        for record in result.history
     )

@@ -186,7 +186,7 @@ problem = NetworkProblem(instance, K=13)
 lines = load_geojson_lines("data/reference/osm_rail_poland.geojson")
 lines = project_lines(instance.projection, lines)
 
-result = problem.evaluate(np.zeros(problem.dimension))
+result = problem.decode(np.zeros(problem.dimension))
 comparison = compare_network_to_reference(result.graph, lines)
 print(comparison["summary"])
 ```

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,16 +51,36 @@ def plot_convergence(
     return output
 
 
+DEFAULT_METRIC_KEYS: tuple[str, ...] = ("C", "D", "FT", "J")
+METRIC_LABELS = {
+    "C": "cost C",
+    "D": "detour D",
+    "FT": "fault tolerance FT",
+    "J": "objective J",
+}
+METRIC_COLORS = {"C": "#1f77b4", "D": "#ff7f0e", "FT": "#2ca02c", "J": "#d62728"}
+
+
 def plot_metrics(
     history: list[dict[str, Any]],
     out_path: str | Path,
     title: str | None = None,
+    keys: Sequence[str] = DEFAULT_METRIC_KEYS,
 ) -> Path:
+    """Plot ``details.metrics[key]`` against evaluations, one panel per key.
+
+    Records whose metrics lack any of ``keys`` are skipped, so a problem kind
+    with a different metric set passes its own ``keys``.
+    """
+    keys = list(keys)
+    if not keys:
+        raise ValueError("keys must not be empty")
     records = [
         record
         for record in history
         if isinstance(record.get("details"), dict)
         and isinstance(record["details"].get("metrics"), dict)
+        and all(key in record["details"]["metrics"] for key in keys)
     ]
     if not records:
         raise ValueError("history contains no metric details")
@@ -67,24 +89,27 @@ def plot_metrics(
 
     t = [record["t"] for record in records]
     series = {
-        "C": [record["details"]["metrics"]["C"] for record in records],
-        "D": [record["details"]["metrics"]["D"] for record in records],
-        "FT": [record["details"]["metrics"]["FT"] for record in records],
-        "J": [record["details"]["metrics"]["J"] for record in records],
+        key: [record["details"]["metrics"][key] for record in records] for key in keys
     }
-    labels = {
-        "C": "cost C",
-        "D": "detour D",
-        "FT": "fault tolerance FT",
-        "J": "objective J",
-    }
-    colors = {"C": "#1f77b4", "D": "#ff7f0e", "FT": "#2ca02c", "J": "#d62728"}
 
-    fig, axes = plt.subplots(2, 2, figsize=(10, 6), dpi=140, sharex=True)
-    for axis, key in zip(axes.ravel(), ["C", "D", "FT", "J"]):
-        axis.plot(t, series[key], color=colors[key], linewidth=1.4)
-        axis.set_title(labels[key])
+    columns = 2 if len(keys) > 1 else 1
+    rows = math.ceil(len(keys) / columns)
+    fig, axes = plt.subplots(
+        rows,
+        columns,
+        figsize=(5 * columns, 3 * rows),
+        dpi=140,
+        sharex=True,
+        squeeze=False,
+    )
+    flat = axes.ravel()
+    for index, (axis, key) in enumerate(zip(flat, keys)):
+        color = METRIC_COLORS.get(key, f"C{index % 10}")
+        axis.plot(t, series[key], color=color, linewidth=1.4)
+        axis.set_title(METRIC_LABELS.get(key, key))
         axis.grid(alpha=0.25)
+    for axis in flat[len(keys):]:
+        axis.set_visible(False)
     for axis in axes[-1, :]:
         axis.set_xlabel("evaluations")
     fig.suptitle(title or "Network metrics")

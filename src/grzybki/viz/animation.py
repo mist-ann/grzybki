@@ -34,7 +34,7 @@ def write_animation(
 
     frames = []
     for snapshot in snapshots:
-        decoded = problem.evaluate(np.asarray(snapshot["best_vector"], dtype=float))
+        decoded = problem.decode(np.asarray(snapshot["best_vector"], dtype=float))
         frames.append(
             _render_frame(decoded, int(snapshot["t"]), dpi=dpi, basemap=basemap)
         )
@@ -69,5 +69,5 @@ def render_frame(
 def _render_frame(
     decoded: DecodedNetwork, t: int, dpi: int, basemap: Basemap | None = None
 ) -> np.ndarray:
-    title = f"t = {t}    J = {decoded.metrics.objective:.4f}"
+    title = f"t = {t}    J = {decoded.score:.4f}"
     return render_frame(decoded.graph, t, title=title, dpi=dpi, basemap=basemap)

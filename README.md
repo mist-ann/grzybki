@@ -178,7 +178,7 @@ On the development machine, the default 20,000-evaluation budget takes about 36 
 ```text
 src/grzybki/
   config.py            # objective and FGO configuration
-  problem/             # instances, projection, decoder, graph, metrics, comparison
+  problem/             # Problem protocol, instances, projection, decoder, graph, metrics, comparison
   fgo/                 # operators, RNG, optimizer, checkpoints
   export/              # schema and JSONL writers
   viz/                 # convergence, network, animation, report

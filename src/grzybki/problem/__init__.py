@@ -1,3 +1,4 @@
+from .base import Evaluation, Problem
 from .comparison import (
     compare_network_to_reference,
     edge_rail_distances,
@@ -16,10 +17,12 @@ from .projection import Projection
 __all__ = [
     "DecodedNetwork",
     "Edge",
+    "Evaluation",
     "Instance",
     "Metrics",
     "NetworkGraph",
     "NetworkProblem",
+    "Problem",
     "Projection",
     "Terminal",
     "build_network",

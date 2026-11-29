@@ -122,7 +122,7 @@ def run_optimize(
                 on_snapshot=writer.append_snapshot,
             )
             result = optimizer.run(resume=resume_state)
-        decoded = problem.evaluate(result.best_vector)
+        decoded = problem.decode(result.best_vector)
         best_payload = {
             "schema_version": SCHEMA_VERSION,
             "created_at": utc_now(),
@@ -175,7 +175,7 @@ def run_visualize(
         best_vector = summary.get("best_vector")
     if best_vector is None:
         raise click.ClickException("run does not contain a best vector")
-    decoded = problem.evaluate(np.asarray(best_vector, dtype=float))
+    decoded = problem.decode(np.asarray(best_vector, dtype=float))
 
     output = Path(out_dir) if out_dir is not None else Path(run_dir) / "figures"
     output.mkdir(parents=True, exist_ok=True)

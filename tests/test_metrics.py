@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from grzybki.config import ObjectiveWeights
-from grzybki.problem import compute_metrics, terminal_mst_baseline
+from grzybki.problem import Metrics, compute_metrics, terminal_mst_baseline
 from grzybki.problem.graph import NetworkGraph, build_network, minimum_spanning_tree_edges
 
 
@@ -156,3 +156,33 @@ def test_km_per_unit_adds_kilometre_fields() -> None:
     assert payload["C_mst_km"] == pytest.approx(1000.0)
     assert metrics.cost_km == pytest.approx(1000.0)
     assert "C_km" not in compute_metrics(terminal_mst_graph(points)).to_dict()
+
+
+def test_metrics_dict_round_trip() -> None:
+    graph = build_network(
+        np.asarray([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.5, 0.5]]),
+        terminal_count=4,
+        theta=0.5,
+    )
+    for km_per_unit in (None, 600.0):
+        metrics = compute_metrics(graph, km_per_unit=km_per_unit)
+        data = metrics.to_dict()
+        assert Metrics.from_dict(data) == metrics
+        assert Metrics.from_dict(data).to_dict() == data
+
+
+def test_metrics_from_dict_reads_null_as_infinity() -> None:
+    data = {
+        "C": 1.0,
+        "D": None,
+        "FT": 0.0,
+        "J": None,
+        "C_mst": 1.0,
+        "D_mst": 1.0,
+        "edge_count": 1,
+        "extra_edge_count": 0,
+    }
+    metrics = Metrics.from_dict(data)
+    assert metrics.detour == float("inf")
+    assert metrics.objective == float("inf")
+    assert metrics.km_per_unit is None

@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from ..config import FGOConfig
+from ..problem.base import Evaluation
 from .operators import (
     branching_candidate,
     clip_vector,
@@ -419,6 +420,8 @@ def load_checkpoint(directory: str | Path) -> OptimizerState:
 def _details(payload: Any) -> dict[str, Any] | None:
     if payload is None:
         return None
+    if isinstance(payload, Evaluation):
+        return payload.details()
     if hasattr(payload, "metrics") and hasattr(payload.metrics, "to_dict"):
         details: dict[str, Any] = {"metrics": payload.metrics.to_dict()}
         if hasattr(payload, "theta"):

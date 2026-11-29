@@ -1,7 +1,15 @@
 import numpy as np
 import pytest
 
-from grzybki.problem import Instance, NetworkProblem, decode, synthetic_instance
+from grzybki.problem import (
+    DecodedNetwork,
+    Evaluation,
+    Instance,
+    NetworkProblem,
+    Problem,
+    decode,
+    synthetic_instance,
+)
 
 
 def test_decode_k0_uses_terminal_mst() -> None:
@@ -52,7 +60,7 @@ def test_network_problem_projects_lonlat() -> None:
     problem = NetworkProblem(instance, K=0)
     assert problem.dimension == 1
     assert instance.projection is not None
-    decoded = problem.evaluate(np.asarray([0.0]))
+    decoded = problem.decode(np.asarray([0.0]))
     assert decoded.metrics.objective == pytest.approx(1.0)
 
 
@@ -64,3 +72,31 @@ def test_network_problem_dimension_and_baseline() -> None:
     assert problem.to_dict()["K"] == 3
     with pytest.raises(ValueError):
         NetworkProblem(instance, K=-1)
+
+
+def test_network_problem_conforms_to_problem_protocol() -> None:
+    problem = NetworkProblem(synthetic_instance("uniform", 6, seed=3), K=3)
+    assert isinstance(problem, Problem)
+    assert problem.kind == "euclidean"
+    assert problem.to_dict()["kind"] == "euclidean"
+
+
+def test_evaluate_returns_evaluation_matching_decode() -> None:
+    problem = NetworkProblem(synthetic_instance("uniform", 6, seed=3), K=3)
+    vector = np.asarray([0.2, 0.3, 0.6, 0.7, 0.1, 0.9, 0.4])
+    evaluation = problem.evaluate(vector)
+    decoded = problem.decode(vector)
+
+    assert isinstance(evaluation, Evaluation)
+    assert isinstance(evaluation.payload, DecodedNetwork)
+    assert evaluation.score == decoded.score
+    assert evaluation.metrics == decoded.metrics.to_dict()
+    assert all(
+        value is None or isinstance(value, (int, float))
+        for value in evaluation.metrics.values()
+    )
+    # Same history ``details`` layout as before the Problem protocol.
+    assert evaluation.details() == {
+        "metrics": decoded.metrics.to_dict(),
+        "theta": decoded.theta,
+    }

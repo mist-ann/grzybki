@@ -38,7 +38,7 @@ These are small and unblock Phase 2 work:
 - **P1. Map readability.** ✅ Done (2026-11-15). Terminal labels avoid each other and the nodes. A bundled Poland outline (Natural Earth) is drawn when most terminals fall inside it. Use `--no-labels` / `--no-outline` to turn them off.
 - **P2. Real units.** ✅ Done (2026-11-15). This uncovered a Phase 1 distortion: x and y were normalized independently (649 vs 592 km per unit for `poland_30`), so distances depended on direction by up to ~10%. Normalization is now isotropic; `Projection.km_per_unit` and the `C_km` / `C_mst_km` metric fields are new. Old runs still reload exactly. Still to do for Phase 2: make `epsg2180` the default, because the equirectangular approximation is off by up to ~6% across Poland.
 - **P3. Faster metrics.** ✅ Done (2026-11-15). SciPy `csgraph.dijkstra` for `D`, plus a single-DFS bridge count for `FT`; both are checked against the old NetworkX code. Decode speed: `poland_15` 315 → 518 evals/s, `poland_30` 103 → 218 evals/s. Two-thirds of the time is now `build_network` (pure-Python Kruskal plus Delaunay). Speeding it up with `scipy.sparse.csgraph.minimum_spanning_tree` would change tie-breaking, so it needs its own regression check.
-- **P4. Problem interface.** Introduce `problem/base.py` with a `Problem` protocol: `dimension`, `evaluate(vector) -> Evaluation(score, metrics: dict, payload)`, `to_dict()`, `kind: str`. Make `NetworkProblem` conform as `kind="euclidean"`. Make `Metrics` serializable as a plain dict, so viz and export can handle per-problem metric sets.
+- **P4. Problem interface.** ✅ Done (2026-11-29). `problem/base.py` defines the `Problem` protocol (`kind`, `dimension`, `evaluate(vector) -> Evaluation`, `to_dict()`) and `Evaluation(score, metrics: dict, payload, extra: dict)`. `extra` holds fields recorded next to `metrics` in history `details`, such as `theta`, so the history format is unchanged. `NetworkProblem` conforms as `kind="euclidean"`. Its `evaluate` now returns an `Evaluation` with the `DecodedNetwork` as `payload`, and the old behaviour moved to `NetworkProblem.decode(vector)`. `Metrics.from_dict` inverts `to_dict`. The optimizer records `Evaluation.details()`, and `plot_metrics(..., keys=...)` plots any metric set. A seeded run produces byte-identical history, snapshots, best and summary files. The manifest only gains `problem.kind`; `schema_version` is still 1, and the version bump is P5.
 - **P5. Schema v2.** Record `problem.kind` and the problem parameters in `manifest.json`. `load_run` must still read v1 runs.
 
 ## 4. Workstreams
@@ -259,7 +259,7 @@ The rule is the same as Phase 1: one logical change per commit, tests and a CLI 
 | # | Commit | Workstream | Done when |
 | --- | --- | --- | --- |
 | 16 | `feat(viz): city labels and Poland outline` | P1 | ✅ network.png shows labels and outline |
-| 17 | `refactor(problem): Problem protocol, dict metrics, km units` | P2 ✅, P4 | Phase 1 tests pass unchanged; metrics in km |
+| 17 | `refactor(problem): Problem protocol, dict metrics, km units` | P2 ✅, P4 ✅ | ✅ Phase 1 outputs byte-identical; metrics in km |
 | 18 | `perf(metrics): scipy csgraph shortest paths` | P3 | ✅ identical metrics on tests; 2.1× faster on poland_30 |
 | 19 | `feat(export): schema v2 with problem kind` | P5 | v1 runs still load |
 | 20 | `feat(rail): parse OSM cache and build topological rail graph` | 2A | toy-cache tests; real build < 2 min |

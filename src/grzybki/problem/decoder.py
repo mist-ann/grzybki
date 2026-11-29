@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
 from ..config import ObjectiveWeights
+from .base import Evaluation
 from .graph import NetworkGraph, build_network
 from .instance import Instance
 from .metrics import MSTBaseline, Metrics, compute_metrics, terminal_mst_baseline
@@ -29,9 +30,21 @@ class DecodedNetwork:
             "graph": self.graph.to_dict(),
         }
 
+    def to_evaluation(self) -> Evaluation:
+        return Evaluation(
+            score=self.score,
+            metrics=self.metrics.to_dict(),
+            payload=self,
+            extra={"theta": self.theta},
+        )
+
 
 @dataclass
 class NetworkProblem:
+    """Phase 1 idealized Euclidean Steiner network (``kind="euclidean"``)."""
+
+    kind: ClassVar[str] = "euclidean"
+
     instance: Instance
     K: int
     weights: ObjectiveWeights = field(default_factory=ObjectiveWeights)
@@ -65,7 +78,12 @@ class NetworkProblem:
     def km_per_unit(self) -> float | None:
         return self._km_per_unit
 
-    def evaluate(self, vector: np.ndarray) -> DecodedNetwork:
+    def evaluate(self, vector: np.ndarray) -> Evaluation:
+        """Score ``vector``; the decoded network is in ``payload``."""
+        return self.decode(vector).to_evaluation()
+
+    def decode(self, vector: np.ndarray) -> DecodedNetwork:
+        """Decode ``vector`` into a network with its metrics."""
         return decode(
             vector,
             terminals=self._terminals,
@@ -82,6 +100,7 @@ class NetworkProblem:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "kind": self.kind,
             "instance": self.instance.name,
             "n": self.instance.n,
             "K": self.K,
