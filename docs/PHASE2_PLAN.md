@@ -36,7 +36,7 @@ FGO vs. real rail, Phase 1 runs (seed 42, 20k evals): the share of FGO link leng
 These are small and unblock Phase 2 work:
 
 - **P1. Map readability.** ✅ Done (2026-11-15). Terminal labels avoid each other and the nodes. A bundled Poland outline (Natural Earth) is drawn when most terminals fall inside it. Use `--no-labels` / `--no-outline` to turn them off.
-- **P2. Real units.** ✅ Done (2026-11-15). This uncovered a Phase 1 distortion: x and y were normalized independently (649 vs 592 km per unit for `poland_30`), so distances depended on direction by up to ~10%. Normalization is now isotropic; `Projection.km_per_unit` and the `C_km` / `C_mst_km` metric fields are new. Old runs still reload exactly. Still to do for Phase 2: make `epsg2180` the default, because the equirectangular approximation is off by up to ~6% across Poland.
+- **P2. Real units.** ✅ Done (2026-11-15). This uncovered a Phase 1 distortion: x and y were normalized independently (649 vs 592 km per unit for `poland_30`), so distances depended on direction by up to ~10%. Normalization is now isotropic; `Projection.km_per_unit` and the `C_km` / `C_mst_km` metric fields are new. Old runs still reload exactly. ✅ `epsg2180` became the default on 2026-11-30, and `pyproj` is now a core dependency; the equirectangular approximation was off by up to ~6% across Poland.
 - **P3. Faster metrics.** ✅ Done (2026-11-15). SciPy `csgraph.dijkstra` for `D`, plus a single-DFS bridge count for `FT`; both are checked against the old NetworkX code. Decode speed: `poland_15` 315 → 518 evals/s, `poland_30` 103 → 218 evals/s. Two-thirds of the time is now `build_network` (pure-Python Kruskal plus Delaunay). Speeding it up with `scipy.sparse.csgraph.minimum_spanning_tree` would change tie-breaking, so it needs its own regression check.
 - **P4. Problem interface.** ✅ Done (2026-11-29). `problem/base.py` defines the `Problem` protocol (`kind`, `dimension`, `evaluate(vector) -> Evaluation`, `to_dict()`) and `Evaluation(score, metrics: dict, payload, extra: dict)`. `extra` holds fields recorded next to `metrics` in history `details`, such as `theta`, so the history format is unchanged. `NetworkProblem` conforms as `kind="euclidean"`. Its `evaluate` now returns an `Evaluation` with the `DecodedNetwork` as `payload`, and the old behaviour moved to `NetworkProblem.decode(vector)`. `Metrics.from_dict` inverts `to_dict`. The optimizer records `Evaluation.details()`, and `plot_metrics(..., keys=...)` plots any metric set. A seeded run produces byte-identical history, snapshots, best and summary files. The manifest only gains `problem.kind`; `schema_version` is still 1, and the version bump is P5.
 - **P5. Schema v2.** ✅ Done (2026-11-29). `SCHEMA_VERSION = 2`. `manifest_payload` requires the problem to declare a `kind` and writes it into `manifest.problem` with the problem's parameters. `load_run` passes every manifest through `upgrade_manifest`: v1 manifests get `problem.kind = "euclidean"` in memory, the file on disk is untouched, and `schema_version` keeps the on-disk value. A missing or unknown version raises `ValueError`. `visualize` rebuilds the problem with `NetworkProblem.from_dict` after checking `kind`, and reports unsupported kinds and versions as CLI errors. Resuming a v1 run keeps its v1 manifest, while the new `summary.json` and `best.json` say version 2; `load_run` goes by the manifest, so this is harmless.
@@ -191,6 +191,19 @@ cost(u, v) = ∫ c(p) ds   ≈  Σ_samples c(p_s) · Δs
 
 **Done when:** `grzybki optimize poland_stations_30 --problem corridor --cost-surface …` runs at ≥100 evals/s, the `α = 1` regression holds, and `compare` shows overlap rising as `α` falls.
 
+**Status (2026-11-30): 2C done (commits 25–27).**
+- **Speed:** about 105 evals/s on `poland_stations_30` as a single process (about 70 with eight runs in parallel).
+- **Regression:** `α = 1` matches Phase 1 on every evaluation.
+- **Overlap:** the share within 5 km of track rises from 62–67% (`α = 1`) to 76% (`α = 0.1`), against a 41–42% random control.
+
+Differences from the plan:
+- Steiner points use the run's normalized frame (EPSG:2180), not the raster extent. This is what makes `α = 1` exact.
+- The MST candidates are Delaunay edges plus 10 nearest neighbours per point instead of all pairs (`--corridor-neighbours 0` uses all pairs), for speed.
+- The raster stores distance to track, so `α` and the radius are runtime options.
+- Routing uses SciPy Dijkstra on an 8-neighbour grid.
+
+Results are in `docs/data.md`. 2D (formulation B) was skipped by decision.
+
 ---
 
 ### 2D. Formulation B: existing-network upgrade / subgraph selection
@@ -245,6 +258,12 @@ The optimization now acts **on the real graph**. It decides, per corridor, wheth
 
 **Done when:** `grzybki visualize` produces the right figure set for each problem kind, and figures are readable at report size: labels don't overlap for 30 stations, and colour-blind-safe palettes are used.
 
+**Status (2026-11-30): 2E done for the formulations that exist (euclidean, corridor); the 2D decision and Pareto plots were skipped with 2D.**
+- `viz/railmap.py` holds the shared EPSG:2180 map pieces, and every figure uses the Okabe–Ito palette (`viz/palette.py`).
+- Corridor runs also get `corridor.png` and `corridor.json`.
+- `report.html` has sections per kind: problem parameters, best result, corridor routing, and the real-network comparison with `comparison.png` once `grzybki compare` has run, then raw JSON.
+- Labels on the 30-station maps do not overlap, including Upper Silesia.
+
 ---
 
 ### 2F. Experiments, baselines and documentation
@@ -287,9 +306,9 @@ The rule is the same as Phase 1: one logical change per commit, tests and a CLI 
 | 22 | `feat(rail): gravity demand model` | 2A ✅ | ✅ `Σ T = 1`; unweighted mode |
 | 23 | `feat(problem): reference subnetwork and real-network metrics` | 2B ✅ | ✅ toy graph matches hand result |
 | 24 | `feat(cli): grzybki compare` | 2B ✅ | ✅ `J_real` vs `J_FGO` on Phase 1 runs |
-| 25 | `feat(problem): cost surface with rail-corridor layer` | 2C | raster builds; lookup tests |
-| 26 | `feat(problem): corridor-aware Steiner decoder` | 2C | `α = 1` reproduces Phase 1 |
-| 27 | `feat(viz): least-cost routing and corridor map` | 2C, 2E | routed links render |
+| 25 | `feat(problem): cost surface with rail-corridor layer` | 2C ✅ | ✅ raster builds; lookup tests |
+| 26 | `feat(problem): corridor-aware Steiner decoder` | 2C ✅ | ✅ `α = 1` reproduces Phase 1 (all 20k evals within 2e-15) |
+| 27 | `feat(viz): least-cost routing and corridor map` | 2C, 2E ✅ | ✅ routed links render |
 | 28 | `feat(problem): corridor aggregation and upgrade encoding with repair` | 2D | property test: always connected |
 | 29 | `feat(problem): upgrade objectives and unit-cost params` | 2D | do-nothing `J = 1` |
 | 30 | `feat(viz): decision map and Pareto plots` | 2D, 2E | front with ≥10 points |

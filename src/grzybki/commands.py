@@ -12,6 +12,7 @@ from .export.schema import (
     SCHEMA_VERSION,
     manifest_payload,
     summary_payload,
+    read_json,
     utc_now,
     write_json,
 )
@@ -44,23 +45,61 @@ def run_optimize(
     w1: float = 0.4,
     w2: float = 0.4,
     w3: float = 0.2,
-    projection: str = "equirectangular",
+    projection: str = "epsg2180",
     nutrient_mode: str = "fitness",
     snapshot_interval: int = 100,
     checkpoint_interval: int = 1_000,
     save_vectors: bool = False,
     resume: str | None = None,
+    problem_kind: str = "euclidean",
+    cost_surface: str = "data/reference/cost_surface_pl.npz",
+    alpha: float = 0.3,
+    corridor_radius_km: float = 1.0,
+    neighbours: int | None = 10,
 ) -> None:
     resolved_instance_path = _resolve_instance_path(instance_path)
     instance = Instance.from_json(resolved_instance_path)
-    instance.project(method=projection)
+    if problem_kind == "corridor" and projection != "epsg2180":
+        click.echo("note: the corridor problem uses the epsg2180 projection", err=True)
+        projection = "epsg2180"
+    try:
+        instance.project(method=projection)
+    except RuntimeError as error:
+        raise click.ClickException(str(error)) from error
     resolved_seed = _resolve_seed(seed)
 
     steiner_count = instance.n - 2 if K is None else K
     if steiner_count < 0:
         raise click.ClickException("K must be non-negative")
     weights = ObjectiveWeights(w1=w1, w2=w2, w3=w3)
-    problem = NetworkProblem(instance, steiner_count, weights)
+    problem: Any
+    if problem_kind == "euclidean":
+        problem = NetworkProblem(instance, steiner_count, weights)
+    elif problem_kind == "corridor":
+        from .problem.corridor import CorridorProblem
+        from .problem.costsurface import CostSurface
+
+        try:
+            surface = CostSurface.load(cost_surface)
+        except FileNotFoundError as error:
+            raise click.ClickException(
+                f"cost surface not found: {cost_surface} (run scripts/build_cost_surface.py)"
+            ) from error
+        try:
+            problem = CorridorProblem(
+                instance,
+                steiner_count,
+                surface,
+                weights,
+                alpha=alpha,
+                radius_km=corridor_radius_km,
+                neighbours=neighbours,
+                surface_path=str(Path(cost_surface).resolve()),
+            )
+        except ValueError as error:
+            raise click.ClickException(str(error)) from error
+    else:
+        raise click.ClickException(f"unknown problem kind {problem_kind!r}")
     config = FGOConfig(
         population_size=population_size,
         max_evals=max_evals,
@@ -214,6 +253,20 @@ def run_visualize(
         basemap=basemap,
         dpi=dpi,
     )
+    corridor_summary = None
+    if problem.kind == "corridor":
+        from .viz.corridor import plot_corridor
+
+        images["Corridor"], corridor_summary = plot_corridor(
+            problem,
+            decoded,
+            output / "corridor.png",
+            title=f"Corridor network: {instance.name} (alpha = {problem.alpha:g})",
+            labels=labels,
+            names=instance.names,
+            dpi=dpi,
+        )
+        write_json(output / "corridor.json", corridor_summary)
 
     if animation:
         if not artifacts.snapshots:
@@ -229,14 +282,24 @@ def run_visualize(
             basemap=basemap,
         )
 
+    comparison = None
+    comparison_json = Path(run_dir) / "comparison.json"
+    if comparison_json.exists():
+        comparison = read_json(comparison_json)
+        comparison_png = Path(run_dir) / "figures" / "comparison.png"
+        if comparison_png.exists():
+            images["Comparison with real rail"] = comparison_png.resolve()
+
     if report:
         images["Report"] = write_report(
             output / "report.html",
             manifest=manifest,
             summary=summary,
             best=best,
-            images=images,
+            images={k: v for k, v in images.items() if k != "Report"},
             title=f"FGO run: {instance.name}",
+            comparison=comparison,
+            corridor=corridor_summary,
         )
 
     for label, path in images.items():
@@ -406,21 +469,30 @@ def _instance_from_manifest(manifest: dict[str, Any]) -> Instance:
         instance = Instance.from_json(instance_path)
     if not all(terminal.has_xy for terminal in instance.terminals):
         projection = manifest.get("instance", {}).get("projection", {})
+        # Manifests without a stored projection predate the epsg2180 default.
         instance.project(method=projection.get("method", "equirectangular"))
     return instance
 
 
-def _problem_from_manifest(
-    manifest: dict[str, Any], instance: Instance
-) -> NetworkProblem:
+def _problem_from_manifest(manifest: dict[str, Any], instance: Instance) -> Any:
     """Rebuild the run's problem; ``manifest`` must come from ``load_run``."""
     problem_data = manifest["problem"]
     kind = problem_data["kind"]
-    if kind != NetworkProblem.kind:
-        raise click.ClickException(
-            f"visualize does not support problem kind {kind!r} yet"
-        )
-    return NetworkProblem.from_dict(problem_data, instance)
+    if kind == NetworkProblem.kind:
+        return NetworkProblem.from_dict(problem_data, instance)
+    if kind == "corridor":
+        from .problem.corridor import CorridorProblem
+
+        try:
+            return CorridorProblem.from_dict(problem_data, instance)
+        except FileNotFoundError as error:
+            path = (problem_data.get("cost_surface") or {}).get("path")
+            raise click.ClickException(
+                f"cost surface of this run not found: {path} (run scripts/build_cost_surface.py)"
+            ) from error
+        except (KeyError, ValueError) as error:
+            raise click.ClickException(f"invalid corridor problem in manifest: {error}") from error
+    raise click.ClickException(f"unsupported problem kind {kind!r}")
 
 
 def _reference_payload(lines: list[np.ndarray]) -> dict[str, Any] | None:

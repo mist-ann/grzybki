@@ -16,6 +16,13 @@ class Edge:
     v: int
     length: float
     kind: str = "mst"
+    cost: float | None = None
+    """Construction cost if it differs from ``length`` (corridor problem)."""
+
+    @property
+    def weight(self) -> float:
+        """Cost used by ``C``: ``cost`` when set, else ``length``."""
+        return self.length if self.cost is None else self.cost
 
     @property
     def key(self) -> tuple[int, int]:
@@ -90,19 +97,38 @@ class NetworkGraph:
             "steiner_count": self.steiner_count,
             "requested_extra_edges": self.requested_extra_edges,
             "points": self.points.tolist(),
-            "edges": [
-                {
-                    "u": edge.u,
-                    "v": edge.v,
-                    "length": edge.length,
-                    "kind": edge.kind,
-                }
-                for edge in self.edges
-            ],
+            "edges": [_edge_dict(edge) for edge in self.edges],
         }
 
 
-def build_network(points: np.ndarray, terminal_count: int, theta: float) -> NetworkGraph:
+def _edge_dict(edge: Edge) -> dict[str, object]:
+    data: dict[str, object] = {
+        "u": edge.u,
+        "v": edge.v,
+        "length": edge.length,
+        "kind": edge.kind,
+    }
+    if edge.cost is not None:
+        data["cost"] = edge.cost
+    return data
+
+
+def build_network(
+    points: np.ndarray,
+    terminal_count: int,
+    theta: float,
+    costs: np.ndarray | None = None,
+    delaunay: list[tuple[int, int, float]] | None = None,
+) -> NetworkGraph:
+    """Decode points and ``theta`` into a network (MST + extra Delaunay edges).
+
+    ``costs`` is an optional symmetric ``(N, N)`` matrix of construction costs.
+    The MST then minimizes cost over the pairs with a finite entry, which
+    must include every Delaunay edge, and extra edges are ranked by cost.
+    Edge ``length`` stays Euclidean. Without ``costs`` everything is
+    Euclidean, as in Phase 1.
+    ``delaunay`` passes precomputed ``delaunay_edges(points)``.
+    """
     points = np.asarray(points, dtype=float)
     if points.ndim != 2 or points.shape[1] != 2:
         raise ValueError("points must have shape (n, 2)")
@@ -110,19 +136,33 @@ def build_network(points: np.ndarray, terminal_count: int, theta: float) -> Netw
         raise ValueError("terminal_count must be between 2 and the number of points")
 
     steiner_count = int(points.shape[0] - terminal_count)
-    mst_edges = minimum_spanning_tree_edges(points)
+    mst_edges = minimum_spanning_tree_edges(points, costs)
     mst_keys = {edge.key for edge in mst_edges}
 
-    delaunay = delaunay_edges(points)
+    if delaunay is None:
+        delaunay = delaunay_edges(points)
     candidates = [
         edge for edge in delaunay if canonical_edge(edge[0], edge[1]) not in mst_keys
     ]
-    candidates.sort(key=lambda item: (item[2], item[0], item[1]))
     requested = int(math.floor(np.clip(theta, 0.0, 1.0) * len(candidates)))
-    extra_edges = [
-        Edge(u=int(u), v=int(v), length=float(length), kind="extra")
-        for u, v, length in candidates[:requested]
-    ]
+    if costs is None:
+        candidates.sort(key=lambda item: (item[2], item[0], item[1]))
+        extra_edges = [
+            Edge(u=int(u), v=int(v), length=float(length), kind="extra")
+            for u, v, length in candidates[:requested]
+        ]
+    else:
+        candidates.sort(key=lambda item: (float(costs[item[0], item[1]]), item[0], item[1]))
+        extra_edges = [
+            Edge(
+                u=int(u),
+                v=int(v),
+                length=float(length),
+                kind="extra",
+                cost=float(costs[u, v]),
+            )
+            for u, v, length in candidates[:requested]
+        ]
 
     edges = prune_steiner_leaves(
         points, terminal_count, steiner_count, [*mst_edges, *extra_edges]
@@ -136,16 +176,27 @@ def build_network(points: np.ndarray, terminal_count: int, theta: float) -> Netw
     )
 
 
-def minimum_spanning_tree_edges(points: np.ndarray) -> list[Edge]:
+def minimum_spanning_tree_edges(
+    points: np.ndarray, costs: np.ndarray | None = None
+) -> list[Edge]:
+    """Kruskal MST by Euclidean length, or by ``costs`` over its finite pairs."""
     points = np.asarray(points, dtype=float)
     node_count = int(points.shape[0])
     if node_count < 2:
         return []
     distances = cdist(points, points)
-    candidates = [
-        (float(distances[i, j]), i, j)
-        for i, j in combinations(range(node_count), 2)
-    ]
+    if costs is None:
+        candidates = [
+            (float(distances[i, j]), i, j)
+            for i, j in combinations(range(node_count), 2)
+        ]
+    else:
+        rows, cols = np.triu_indices(node_count, k=1)
+        finite = np.isfinite(costs[rows, cols])
+        candidates = [
+            (float(costs[i, j]), int(i), int(j))
+            for i, j in zip(rows[finite].tolist(), cols[finite].tolist())
+        ]
     candidates.sort(key=lambda item: (item[0], item[1], item[2]))
 
     parent = list(range(node_count))
@@ -170,11 +221,18 @@ def minimum_spanning_tree_edges(points: np.ndarray) -> list[Edge]:
         return True
 
     edges: list[Edge] = []
-    for length, i, j in candidates:
+    for weight, i, j in candidates:
         if union(i, j):
-            edges.append(Edge(u=i, v=j, length=length, kind="mst"))
+            if costs is None:
+                edges.append(Edge(u=i, v=j, length=weight, kind="mst"))
+            else:
+                edges.append(
+                    Edge(u=i, v=j, length=float(distances[i, j]), kind="mst", cost=weight)
+                )
             if len(edges) == node_count - 1:
                 break
+    if len(edges) != node_count - 1:
+        raise ValueError("cost matrix does not connect all points")
     return edges
 
 

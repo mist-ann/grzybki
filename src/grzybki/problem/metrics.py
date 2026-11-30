@@ -94,13 +94,16 @@ class Metrics:
         )
 
 
-def terminal_mst_baseline(terminals: np.ndarray) -> MSTBaseline:
+def terminal_mst_baseline(
+    terminals: np.ndarray, costs: np.ndarray | None = None
+) -> MSTBaseline:
+    """Cost and detour of the terminal-only MST (by ``costs`` if given)."""
     terminals = np.asarray(terminals, dtype=float)
     if terminals.ndim != 2 or terminals.shape[1] != 2:
         raise ValueError("terminals must have shape (n, 2)")
     if terminals.shape[0] < 2:
         raise ValueError("at least two terminals are required")
-    edges = minimum_spanning_tree_edges(terminals)
+    edges = minimum_spanning_tree_edges(terminals, costs)
     matrix, _ = _adjacency(terminals.shape[0], edges)
     return MSTBaseline(
         cost=_cost(edges),
@@ -179,7 +182,7 @@ def _adjacency(
 
 
 def _cost(edges: Iterable[Edge]) -> float:
-    return float(sum(edge.length for edge in edges))
+    return float(sum(edge.weight for edge in edges))
 
 
 def _detour(points: np.ndarray, matrix: csr_matrix, terminal_count: int) -> float:

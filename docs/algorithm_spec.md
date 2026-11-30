@@ -12,9 +12,9 @@ x = (x_1, y_1, ..., x_K, y_K, theta) in [0, 1]^(2K+1)
 
 The default is `K = n - 2`. The optimizer always clips candidates to `[0, 1]^(2K+1)` before evaluation.
 
-Coordinates are normalized after projection. The default projection is a local equirectangular projection with a 5% margin; `epsg2180` is available when `pyproj` is installed. Distances are Euclidean in the normalized plane.
+Coordinates are normalized after projection. The default projection is `epsg2180` (PUWG 1992) with a 5% margin; the local `equirectangular` approximation, the default before 30 Nov 2026, is still available. Distances are Euclidean in the normalized plane.
 
-Normalization is **isotropic**: both axes share one scale, and the shorter extent is padded symmetrically to match the longer one. One normalized unit is therefore the same distance in every direction, and `Projection.km_per_unit` converts lengths to kilometres. For `poland_30` this is about 649 km per unit. The equirectangular approximation itself still distorts pairwise distances by up to about 6% across Poland relative to great-circle distances; use `epsg2180` when that matters.
+Normalization is **isotropic**: both axes share one scale, and the shorter extent is padded symmetrically to match the longer one. One normalized unit is therefore the same distance in every direction, and `Projection.km_per_unit` converts lengths to kilometres. For `poland_30` this is about 649 km per unit. The equirectangular approximation itself distorts pairwise distances by up to about 6% across Poland relative to great-circle distances, which is why `epsg2180` is now the default.
 
 Runs created before this change normalized x and y independently. For `poland_30` that meant 649 km per unit east–west but 592 km north–south, so distances depended on direction by up to about 10%. Those manifests store the projected terminal coordinates, so old runs still reload and decode exactly as they were optimized; their `km_per_unit` is `None`. New runs produce slightly different `J` values for the same seed.
 

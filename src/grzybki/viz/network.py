@@ -13,6 +13,7 @@ from matplotlib.collections import LineCollection
 
 from ..problem.decoder import DecodedNetwork
 from ..problem.graph import NetworkGraph
+from . import palette
 from .basemap import Basemap, draw_labels, draw_outline
 
 _DEFAULT_LIMITS = (-0.02, 1.02, -0.02, 1.02)
@@ -36,7 +37,7 @@ def draw_network(
         ax.add_collection(
             LineCollection(
                 segments,
-                colors="#1f77b4",
+                colors=palette.BLUE,
                 linewidths=1.6,
                 zorder=2,
                 label="MST",
@@ -49,7 +50,7 @@ def draw_network(
         ax.add_collection(
             LineCollection(
                 segments,
-                colors="#d62728",
+                colors=palette.VERMILLION,
                 linewidths=1.3,
                 linestyles="dashed",
                 zorder=2,
@@ -102,7 +103,7 @@ def draw_network(
             points[steiner, 1],
             s=22,
             marker="s",
-            color="#2ca02c",
+            color=palette.GREEN,
             edgecolor="white",
             linewidth=0.5,
             zorder=4,

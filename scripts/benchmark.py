@@ -98,7 +98,7 @@ def main() -> None:
     parser.add_argument(
         "--projection",
         choices=["equirectangular", "epsg2180"],
-        default="equirectangular",
+        default="epsg2180",
     )
     parser.add_argument(
         "--nutrient-mode", choices=["fitness", "inverse"], default="fitness"

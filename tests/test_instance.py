@@ -107,7 +107,7 @@ def test_json_schema_accepts_projection() -> None:
     instance = Instance.from_dict(data)
     instance.project()
     payload = instance.to_dict()
-    assert payload["projection"]["method"] == "equirectangular"
+    assert payload["projection"]["method"] == "epsg2180"
     json.dumps(payload)
 
 
@@ -115,6 +115,7 @@ def test_equirectangular_projection_roundtrip() -> None:
     projection = Projection.from_lonlat(
         np.asarray([19.0, 21.0, 23.0]),
         np.asarray([50.0, 52.0, 54.0]),
+        method="equirectangular",
     )
     points = np.asarray([[0.1, 0.2], [0.5, 0.5], [0.9, 0.8]])
     lonlat = projection.inverse_array(points)
@@ -125,7 +126,7 @@ def test_equirectangular_projection_roundtrip() -> None:
 def test_projection_is_isotropic_by_default() -> None:
     lon = np.asarray([14.5, 24.0, 19.0])
     lat = np.asarray([50.0, 54.5, 52.0])
-    projection = Projection.from_lonlat(lon, lat)
+    projection = Projection.from_lonlat(lon, lat, method="equirectangular")
     assert projection.is_isotropic
     assert projection.x_max - projection.x_min == pytest.approx(
         projection.y_max - projection.y_min

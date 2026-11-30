@@ -10,6 +10,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from . import palette
+
 
 def plot_convergence(
     history: list[dict[str, Any]],
@@ -27,15 +29,15 @@ def plot_convergence(
     candidate = [record["score"] for record in history]
 
     fig, ax = plt.subplots(figsize=(9, 4.5), dpi=140)
-    ax.scatter(t, candidate, s=8, alpha=0.25, color="#7f7f7f", label="candidate")
-    ax.plot(t, best, color="#1f77b4", linewidth=2.0, label="best")
+    ax.scatter(t, candidate, s=8, alpha=0.25, color=palette.GREY, label="candidate")
+    ax.plot(t, best, color=palette.BLUE, linewidth=2.0, label="best")
     if snapshots:
         snapshot_t = [snapshot["t"] for snapshot in snapshots]
         snapshot_mean = [snapshot["fitness_mean"] for snapshot in snapshots]
         ax.plot(
             snapshot_t,
             snapshot_mean,
-            color="#ff7f0e",
+            color=palette.ORANGE,
             linewidth=1.2,
             alpha=0.8,
             label="population mean",
@@ -58,7 +60,7 @@ METRIC_LABELS = {
     "FT": "fault tolerance FT",
     "J": "objective J",
 }
-METRIC_COLORS = {"C": "#1f77b4", "D": "#ff7f0e", "FT": "#2ca02c", "J": "#d62728"}
+METRIC_COLORS = palette.METRIC_COLORS
 
 
 def plot_metrics(

@@ -120,3 +120,30 @@ def test_plot_metrics_custom_keys(tmp_path) -> None:
     assert path.exists() and path.stat().st_size > 0
     with pytest.raises(ValueError):
         plot_metrics(history, tmp_path / "missing.png")
+
+
+def test_report_sections_follow_problem_kind(tmp_path) -> None:
+    manifest = {
+        "instance": {"name": "x", "projection": {"method": "epsg2180"}},
+        "problem": {"kind": "corridor", "n": 3, "K": 1, "alpha": 0.3, "radius_km": 1.0,
+                    "neighbours": 10, "cost_surface": {"path": "s.npz"}, "weights": {"w1": 0.4}},
+        "config": {"seed": 1},
+    }
+    summary = {"best_score": 0.9, "best_details": {"metrics": {"C_km": 1200.0, "L_km": 1500.0, "D": 1.3}}}
+    comparison = {
+        "fgo": {"J": 0.9, "C_km": 1500.0, "D": 1.3, "FT": 0.4},
+        "real": {"J": 2.1, "C_km": 7000.0, "D": 1.3, "FT": 0.96, "path_weight": "length_km"},
+        "overlap": {"buffers_km": [5.0], "precision": {"5km": 0.7}, "random_control": {"5km": 0.25}},
+        "pairs": {"spearman_path_km": 0.9},
+    }
+    page = write_report(
+        tmp_path / "corridor.html", manifest=manifest, summary=summary, best=None, images={},
+        comparison=comparison, corridor={"links": 3, "routed_cost_eq_km": 500.0},
+    ).read_text(encoding="utf-8")
+    assert "Corridor routing" in page and "alpha (cost near track)" in page
+    assert "Comparison with the real rail network" in page and "70%" in page
+    plain = write_report(
+        tmp_path / "plain.html", manifest={"problem": {"kind": "euclidean"}}, summary=summary,
+        best=None, images={},
+    ).read_text(encoding="utf-8")
+    assert "Corridor routing" not in plain and "Comparison" not in plain

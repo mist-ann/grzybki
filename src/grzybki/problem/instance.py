@@ -79,7 +79,7 @@ class Instance:
             [[terminal.lon, terminal.lat] for terminal in self.terminals], dtype=float
         )
 
-    def project(self, method: str = "equirectangular") -> "Instance":
+    def project(self, method: str = "epsg2180") -> "Instance":
         if all(terminal.has_xy for terminal in self.terminals):
             return self
         if not all(terminal.has_lonlat for terminal in self.terminals):

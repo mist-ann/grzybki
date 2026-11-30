@@ -17,9 +17,11 @@ dependencies = [
     "networkx>=3.0",
     "click>=8.0",
     "imageio>=2.31",
+    "pyproj>=3.5",
 ]
 
 [project.optional-dependencies]
+# pyproj is now a core dependency; the extra is kept for old install commands.
 geo = ["pyproj>=3.5"]
 dev = ["pytest>=7.0"]
 

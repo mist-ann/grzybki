@@ -11,10 +11,9 @@ The project encodes a network as Steiner points plus a redundancy parameter, dec
 ```bash
 python3 -m pip install -e .
 python3 -m pip install -e '.[dev]'   # tests
-python3 -m pip install -e '.[geo]'   # optional EPSG:2180 projection via pyproj
 ```
 
-Python 3.10+ is required. The runtime dependencies are NumPy, SciPy, Matplotlib, NetworkX, Click, and imageio. FFmpeg is optional and only needed for MP4 animations.
+Python 3.10+ is required. The runtime dependencies are NumPy, SciPy, Matplotlib, NetworkX, Click, imageio and pyproj (EPSG:2180, the default projection). FFmpeg is optional and only needed for MP4 animations.
 
 ## Quick start
 
@@ -87,12 +86,17 @@ grzybki optimize [INSTANCE] [OPTIONS]
 | `--Ep FLOAT` | `0.7` | Extra exploration step probability |
 | `--R FLOAT` | `0.9` | Movement-toward-best threshold |
 | `--w1/--w2/--w3 FLOAT` | `0.4/0.4/0.2` | Objective weights |
-| `--projection` | `equirectangular` | `equirectangular` or `epsg2180` |
+| `--projection` | `epsg2180` | `epsg2180` (PUWG 1992) or the older local `equirectangular` approximation |
 | `--nutrient-mode` | `fitness` | `fitness` or `inverse` |
 | `--snapshot-interval INT` | `100` | Snapshot cadence in evaluations |
 | `--checkpoint-interval INT` | `1000` | Checkpoint cadence; `0` disables periodic checkpoints |
 | `--save-vectors` | off | Include candidate vectors in `history.jsonl` |
 | `--resume PATH` | off | Resume from a checkpoint directory |
+| `--problem` | `euclidean` | `euclidean` (Phase 1) or `corridor` (construction cost from a cost surface; uses `epsg2180`) |
+| `--cost-surface PATH` | `data/reference/cost_surface_pl.npz` | Corridor: raster from `scripts/build_cost_surface.py` |
+| `--alpha FLOAT` | `0.3` | Corridor: cost multiplier near existing track; `1` reproduces Phase 1 exactly |
+| `--corridor-radius KM` | `1.0` | Corridor: distance from track that gets the discount |
+| `--corridor-neighbours INT` | `10` | Corridor: MST candidates are Delaunay edges plus this many nearest neighbours; `0` = all pairs |
 
 ### `visualize`
 
@@ -173,10 +177,11 @@ python3 scripts/fetch_osm_rail.py --out data/reference/osm_rail_poland.geojson
 python3 scripts/fetch_bdot10k.py --out data/reference/bdot10k_wfs.geojson
 ```
 
-Phase 2 data (needs `pip install -e '.[geo]'`): the rail graph is built offline from the OSM cache, and station instances from the station and GeoNames caches:
+Phase 2 data: the rail graph and cost surface are built offline from the OSM cache, and station instances from the station and GeoNames caches:
 
 ```bash
 python3 scripts/build_rail_graph.py          # writes data/reference/rail_graph_pl.{npz,json}
+python3 scripts/build_cost_surface.py        # writes data/reference/cost_surface_pl.npz
 python3 scripts/fetch_osm_stations.py --bbox  # caches data/reference/osm_stations_poland.json
 python3 scripts/build_station_instance.py     # writes data/instances/poland_stations_{15,30}.json
 ```

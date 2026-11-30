@@ -32,7 +32,7 @@ def main() -> None:
 @click.option(
     "--projection",
     type=click.Choice(["equirectangular", "epsg2180"]),
-    default="equirectangular",
+    default="epsg2180",
     show_default=True,
 )
 @click.option(
@@ -49,6 +49,44 @@ def main() -> None:
     type=click.Path(exists=True, file_okay=False),
     default=None,
     help="Resume from a run directory or checkpoint directory.",
+)
+@click.option(
+    "--problem",
+    "problem_kind",
+    type=click.Choice(["euclidean", "corridor"]),
+    default="euclidean",
+    show_default=True,
+    help="Formulation: Phase 1 Euclidean, or corridor-aware construction cost.",
+)
+@click.option(
+    "--cost-surface",
+    default="data/reference/cost_surface_pl.npz",
+    show_default=True,
+    help="Corridor problem: raster from scripts/build_cost_surface.py.",
+)
+@click.option(
+    "--alpha",
+    type=float,
+    default=0.3,
+    show_default=True,
+    help="Corridor problem: cost multiplier near existing track (1 = Phase 1).",
+)
+@click.option(
+    "--corridor-radius",
+    "corridor_radius_km",
+    type=float,
+    default=1.0,
+    show_default=True,
+    help="Corridor problem: distance from track (km) that gets the alpha discount.",
+)
+@click.option(
+    "--corridor-neighbours",
+    "neighbours",
+    type=int,
+    default=10,
+    show_default=True,
+    help="Corridor problem: MST candidates are Delaunay edges plus this many nearest "
+    "neighbours per point; 0 uses all pairs.",
 )
 def optimize(
     instance_arg: str | None,
@@ -70,6 +108,11 @@ def optimize(
     checkpoint_interval: int,
     save_vectors: bool,
     resume: str | None,
+    problem_kind: str,
+    cost_surface: str,
+    alpha: float,
+    corridor_radius_km: float,
+    neighbours: int,
 ) -> None:
     from .commands import run_optimize
 
@@ -96,6 +139,11 @@ def optimize(
         checkpoint_interval=checkpoint_interval,
         save_vectors=save_vectors,
         resume=resume,
+        problem_kind=problem_kind,
+        cost_surface=cost_surface,
+        alpha=alpha,
+        corridor_radius_km=corridor_radius_km,
+        neighbours=None if neighbours <= 0 else neighbours,
     )
 
 

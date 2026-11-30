@@ -285,10 +285,16 @@ def test_visualize_reads_v1_run(tmp_path) -> None:
 def test_visualize_rejects_unknown_kind_and_version(tmp_path) -> None:
     run_dir = _optimize_tiny(tmp_path)
 
+    _edit_manifest(run_dir, lambda m: m["problem"].update(kind="upgrade"))
+    result = _visualize(run_dir, tmp_path / "figures")
+    assert result.exit_code != 0
+    assert "problem kind 'upgrade'" in result.output
+
+    # A corridor manifest without its cost surface is reported, not a traceback.
     _edit_manifest(run_dir, lambda m: m["problem"].update(kind="corridor"))
     result = _visualize(run_dir, tmp_path / "figures")
     assert result.exit_code != 0
-    assert "problem kind 'corridor'" in result.output
+    assert "cost_surface" in result.output
 
     _edit_manifest(run_dir, lambda m: m.update(schema_version=99))
     result = _visualize(run_dir, tmp_path / "figures")

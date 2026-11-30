@@ -81,13 +81,9 @@ In Python the same layouts are available through `grzybki.problem.synthetic_inst
 
 ## Projection
 
-The default projection is a local equirectangular projection fitted to the instance extent, with a 5% margin, normalized to `[0, 1]^2`. This is adequate for the idealized Phase 1 decoder and keeps distances in a comparable unit.
+The default projection is `epsg2180` (PUWG 1992, via `pyproj`). It is fitted to the instance extent with a 5% margin and normalized isotropically to `[0, 1]^2`, so one normalized unit is the same number of kilometres in every direction. This is the frame of the rail graph, cost surface and `grzybki compare`.
 
-For Poland-wide work, `epsg2180` (PUWG 1992) is available when `pyproj` is installed:
-
-```bash
-python3 -m pip install -e '.[geo]'
-```
+`--projection equirectangular` selects the older local approximation, which distorts distances by up to about 6% across Poland. It was the default before 30 Nov 2026. Runs made then keep their stored projection and still reload and decode exactly. A new run of the same seed gives different `J` values, because the terminal geometry changed slightly.
 
 The projection metadata is recorded in `manifest.json`. Raw longitude/latitude values must not be passed directly to the decoder.
 
@@ -132,7 +128,7 @@ Attribution: © OpenStreetMap contributors, ODbL 1.0.
 ### Topological rail graph
 
 ```bash
-python3 scripts/build_rail_graph.py   # needs grzybki[geo] (pyproj)
+python3 scripts/build_rail_graph.py
 ```
 
 This reads the Overpass cache above, with no network access. It writes `data/reference/rail_graph_pl.npz` (arrays) and `rail_graph_pl.json` (line refs, metadata, build report). Load the result with `grzybki.rail.RailGraph.load("data/reference/rail_graph_pl")`.
@@ -271,6 +267,29 @@ Results for seed-42, 20k-evaluation runs, with the rail graph from the 15 Nov 20
 Under this objective, the real network is much more expensive, 4–4.5 times the FGO length. It has about the same detour and far more fault tolerance. With fastest paths (`--path-weight time_h`), the `poland_stations_15` subnetwork shrinks to 4,483 km (`J_real` = 1.598, `D` = 1.380, `FT` = 0.88), because shortest-by-length routes use many slow branch lines. Pair path lengths agree strongly (Spearman 0.80–0.93), but detour ratios do not (about 0.1–0.2).
 
 `J_FGO` matches the run's own `J` within 0.001 for runs made after the 15 Nov 2026 projection fix. The old `poland_30_seed42` run was optimized in the earlier anisotropic frame, so rescoring it in km gives 0.788 instead of its recorded 0.833.
+
+## Corridor-aware formulation (`--problem corridor`)
+
+`scripts/build_cost_surface.py` rasterizes the distance from each 1 km cell to the nearest rail line (780 × 732 cells, about 12 s, 1.5 MB). The multiplier is `alpha` within `--corridor-radius` of track and 1 elsewhere, applied at load time, so an `alpha` sweep needs no rebuild. `grzybki.problem.corridor.CorridorProblem` uses Phase 1's encoding and normalized frame (EPSG:2180 is required). A link costs the line integral of the multiplier, sampled once per cell. The MST minimizes cost over Delaunay edges plus 10 nearest neighbours per point; this contains the Euclidean MST, so `alpha = 1` is Phase 1. Extra edges are ranked by cost. `C` is cost normalized by the terminal-only cost-MST, and `C_km` is equivalent new-line km. `D` and `FT` are unchanged. `visualize` also draws `corridor.png`, which re-routes each link along its least-cost raster path for display only, and writes `corridor.json`.
+
+Speed for one process is about 105 evaluations/s on `poland_stations_30` and 179 on `poland_stations_15` (Phase 1: 252 / 465). It drops to about 70 / 90 with eight runs in parallel.
+
+**Regression:** with `alpha = 1`, all 20,000 evaluations of seed-42 runs on both station instances match `--problem euclidean` to within 2e-15, with identical final results.
+
+**Alpha sweep** (seed 42, 20k evaluations). `J_own` is the corridor objective, and `J_geo` is the geometric Phase 1 objective from `grzybki compare`. Overlap is the share of FGO length near track; the random control is 41–42% at 5 km against the full network.
+
+| Run | alpha | J_own | J_geo | C eq-km | length km | within 2 km of any rail | within 5 km of any rail | within 5 km of reference |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stations_15 | 1.0 | 0.909 | 0.909 | 1,631 | 1,631 | 39% | 67% | 60% |
+| stations_15 | 0.6 | 0.902 | 0.910 | 1,458 | 1,628 | 45% | 72% | 60% |
+| stations_15 | 0.3 | 0.898 | 0.921 | 1,372 | 1,711 | 48% | 73% | 66% |
+| stations_15 | 0.1 | 0.879 | 0.930 | 1,223 | 1,703 | 50% | 76% | 66% |
+| stations_30 | 1.0 | 0.900 | 0.900 | 2,139 | 2,139 | 37% | 62% | 56% |
+| stations_30 | 0.6 | 0.905 | 0.915 | 1,883 | 2,112 | 47% | 75% | 70% |
+| stations_30 | 0.3 | 0.869 | 0.917 | 1,733 | 2,208 | 49% | 75% | 70% |
+| stations_30 | 0.1 | 0.858 | 0.921 | 1,652 | 2,310 | 50% | 76% | 76% |
+
+As `alpha` falls, overlap with real track rises from 62–67% to 76% within 5 km (random 41–42%). The geometric `J` worsens only slightly, by 0.02. The stations_30 run at `alpha = 0.6` has a higher `J_own` than at 1.0, which is single-seed noise.
 
 ## Data hygiene
 

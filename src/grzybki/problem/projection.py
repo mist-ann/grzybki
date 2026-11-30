@@ -25,7 +25,7 @@ class Projection:
         cls,
         lon: np.ndarray,
         lat: np.ndarray,
-        method: str = "equirectangular",
+        method: str = "epsg2180",
         crs: str = "EPSG:2180",
         margin: float = 0.05,
         isotropic: bool = True,
@@ -243,6 +243,6 @@ def _make_transformer(crs: str) -> Any:
         from pyproj import Transformer
     except ImportError as exc:
         raise ImportError(
-            "pyproj is required for the epsg2180 projection; install grzybki[geo]"
+            "pyproj is required for the epsg2180 projection (a grzybki dependency); pip install pyproj"
         ) from exc
     return Transformer.from_crs("EPSG:4326", crs, always_xy=True)
