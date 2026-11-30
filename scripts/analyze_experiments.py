@@ -373,7 +373,7 @@ def plot_alpha_sweep(groups: dict, path: Path) -> None:
     panels = [
         ("within 5 km of any rail", lambda r: ov(r.get("comparison") or {}, "precision_full_network", "5km"), True),
         ("within 2 km of any rail", lambda r: ov(r.get("comparison") or {}, "precision_full_network", "2km"), True),
-        ("geometric J (Phase 1 objective)", lambda r: (r.get("comparison") or {}).get("J_geo"), False),
+        ("geometric J (Euclidean objective)", lambda r: (r.get("comparison") or {}).get("J_geo"), False),
     ]
     for ax, (title, getter, share) in zip(axes, panels):
         for instance in INSTANCES:
