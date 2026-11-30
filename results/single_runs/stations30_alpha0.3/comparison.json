@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-30T00:16:51.515236+00:00",
+  "run_dir": "runs/corridor/stations30_a0.3",
+  "instance": "poland_stations_30",
+  "rail_graph": {
+    "path": "data/reference/rail_graph_pl",
+    "osm_timestamp": "2026-11-15T16:40:51Z",
+    "total_km": 18720.375902357886,
+    "attribution": "© OpenStreetMap contributors, ODbL 1.0"
+  },
+  "J_run": 0.8687630652795013,
+  "frame": "EPSG:2180 km",
+  "weights": {
+    "w1": 0.4,
+    "w2": 0.4,
+    "w3": 0.2
+  },
+  "baseline": {
+    "C_mst_km": 2030.354124476914,
+    "D_mst": 1.5569212678259157
+  },
+  "fgo": {
+    "C": 2208.262448366015,
+    "D": 1.3910046694665084,
+    "FT": 0.375,
+    "J": 0.9174228695246516,
+    "C_mst": 2030.354124476914,
+    "D_mst": 1.5569212678259157,
+    "edge_count": 40,
+    "extra_edge_count": 8,
+    "km_per_unit": 1.0,
+    "C_km": 2208.262448366015,
+    "C_mst_km": 2030.354124476914
+  },
+  "real": {
+    "C": 9127.90857391973,
+    "D": 1.3344535311504635,
+    "FT": 0.967391304347826,
+    "J": 2.1476549012391293,
+    "C_mst": 2030.354124476914,
+    "D_mst": 1.5569212678259157,
+    "edge_count": 920,
+    "extra_edge_count": 0,
+    "km_per_unit": 1.0,
+    "C_km": 9127.90857391973,
+    "C_mst_km": 2030.354124476914,
+    "track_km": 14677.245618668068,
+    "D_time": 1.8651623933134884,
+    "path_weight": "length_km"
+  },
+  "snap": {
+    "max_m": 456.7609510607708,
+    "mean_m": 224.18478195064193,
+    "split_edges": 7,
+    "terminals": [
+      {
+        "name": "Warszawa Centralna",
+        "distance_m": 236.8878931129449,
+        "split": false
+      },
+      {
+        "name": "Kraków Główny",
+        "distance_m": 251.79613248696677,
+        "split": false
+      },
+      {
+        "name": "Wrocław Główny",
+        "distance_m": 223.24260387851186,
+        "split": false
+      },
+      {
+        "name": "Łódź Fabryczna",
+        "distance_m": 267.0858415639045,
+        "split": false
+      },
+      {
+        "name": "Poznań Główny",
+        "distance_m": 36.415130340680996,
+        "split": true
+      },
+      {
+        "name": "Gdańsk Główny",
+        "distance_m": 421.90509015879843,
+        "split": false
+      },
+      {
+        "name": "Szczecin Główny",
+        "distance_m": 149.37943715513674,
+        "split": false
+      },
+      {
+        "name": "Lublin Główny",
+        "distance_m": 207.58701118172726,
+        "split": false
+      },
+      {
+        "name": "Bydgoszcz Główna",
+        "distance_m": 189.09809916025785,
+        "split": false
+      },
+      {
+        "name": "Białystok",
+        "distance_m": 73.00850944467658,
+        "split": false
+      },
+      {
+        "name": "Katowice",
+        "distance_m": 262.3156095812116,
+        "split": false
+      },
+      {
+        "name": "Gdynia Główna",
+        "distance_m": 371.58445066317324,
+        "split": false
+      },
+      {
+        "name": "Częstochowa",
+        "distance_m": 56.66456201720016,
+        "split": false
+      },
+      {
+        "name": "Sosnowiec Główny",
+        "distance_m": 407.42972725827946,
+        "split": false
+      },
+      {
+        "name": "Radom Główny",
+        "distance_m": 14.236576326775877,
+        "split": true
+      },
+      {
+        "name": "Gliwice",
+        "distance_m": 340.83920857060644,
+        "split": false
+      },
+      {
+        "name": "Rzeszów Główny",
+        "distance_m": 402.7738327964823,
+        "split": false
+      },
+      {
+        "name": "Toruń Główny",
+        "distance_m": 24.976036549493376,
+        "split": true
+      },
+      {
+        "name": "Kielce Główne",
+        "distance_m": 407.3000169737714,
+        "split": false
+      },
+      {
+        "name": "Zabrze",
+        "distance_m": 5.312930841725367,
+        "split": true
+      },
+      {
+        "name": "Bytom",
+        "distance_m": 293.9533912875485,
+        "split": false
+      },
+      {
+        "name": "Bielsko-Biała Główna",
+        "distance_m": 296.5696231148767,
+        "split": false
+      },
+      {
+        "name": "Olsztyn Główny",
+        "distance_m": 345.9366133566772,
+        "split": false
+      },
+      {
+        "name": "Ruda Chebzie",
+        "distance_m": 456.7609510607708,
+        "split": false
+      },
+      {
+        "name": "Rybnik",
+        "distance_m": 292.9604184995937,
+        "split": false
+      },
+      {
+        "name": "Tychy",
+        "distance_m": 359.3203892279069,
+        "split": false
+      },
+      {
+        "name": "Opole Główne",
+        "distance_m": 308.2449521075594,
+        "split": false
+      },
+      {
+        "name": "Elbląg",
+        "distance_m": 9.478685928276875,
+        "split": true
+      },
+      {
+        "name": "Płock",
+        "distance_m": 4.74037738696592,
+        "split": true
+      },
+      {
+        "name": "Wałbrzych Miasto",
+        "distance_m": 7.739356486758342,
+        "split": true
+      }
+    ]
+  },
+  "overlap": {
+    "buffers_km": [
+      2.0,
+      5.0,
+      10.0
+    ],
+    "precision": {
+      "2km": 0.4583825761559364,
+      "5km": 0.6993858623731434,
+      "10km": 0.8689477659231855
+    },
+    "recall": {
+      "2km": 0.1415944348256199,
+      "5km": 0.2379776791305331,
+      "10km": 0.34574930289736555
+    },
+    "random_control": {
+      "2km": 0.10627617328519856,
+      "5km": 0.24925451263537907,
+      "10km": 0.4427779783393501
+    },
+    "precision_full_network": {
+      "2km": 0.49421456082906834,
+      "5km": 0.7527846230344303,
+      "10km": 0.9154863360425531
+    },
+    "random_control_full_network": {
+      "2km": 0.18547833935018052,
+      "5km": 0.41313357400722023,
+      "10km": 0.6744963898916967
+    },
+    "random_segment_km": 55.20656120915038,
+    "random_count": 2000,
+    "random_seed": 0,
+    "note": "precision: share of FGO length near the reference subnetwork; recall: share of reference length near FGO; random_control: precision of random straight segments as long as the mean FGO edge, centred in the terminals' bounding box; *_full_network: the same against the whole rail graph instead of the reference subnetwork"
+  },
+  "pairs": {
+    "count": 435,
+    "spearman_path_km": 0.8912741257579049,
+    "spearman_detour": -0.030805091768442424,
+    "mean_path_ratio_fgo_to_real": 1.1067752568270097
+  },
+  "settings": {
+    "node_radius_m": 500.0,
+    "reference_speed_kmh": 160.0
+  }
+}

@@ -13,6 +13,8 @@ from .export.schema import (
     manifest_payload,
     summary_payload,
     read_json,
+    to_jsonable,
+    upgrade_manifest,
     utc_now,
     write_json,
 )
@@ -136,6 +138,9 @@ def run_optimize(
         config=config,
         extra=extra,
     )
+
+    if resume_run_dir is not None:
+        _check_resume_matches(resume_run_dir, manifest)
 
     start_evals = resume_state.t if resume_state is not None else 0
     remaining_evals = max(max_evals - start_evals, 0)
@@ -404,6 +409,42 @@ def run_compare(
             f"(random {control_text}); real within {key} of FGO: "
             f"{overlap['recall'][key]:.0%}"
         )
+
+
+_RESUME_PROBLEM_KEYS = ("kind", "n", "K", "weights", "alpha", "radius_km", "neighbours")
+
+
+def _check_resume_matches(run_dir: Path, manifest: dict[str, Any]) -> None:
+    """Refuse to resume when the instance, projection or problem changed."""
+    path = Path(run_dir) / "manifest.json"
+    if not path.exists():
+        return
+    try:
+        old = upgrade_manifest(read_json(path))
+    except ValueError as error:
+        raise click.ClickException(f"cannot resume {run_dir}: {error}") from error
+    new = to_jsonable(manifest)
+    problems = []
+
+    def terminals(data: dict[str, Any]) -> list[tuple[Any, ...]]:
+        items = ((data.get("extra") or {}).get("instance") or {}).get("terminals") or []
+        return [
+            (t.get("name"), *(round(float(t[k]), 9) for k in ("lon", "lat", "x", "y") if t.get(k) is not None))
+            for t in items
+        ]
+
+    old_terminals = terminals(old)
+    if old_terminals and old_terminals != terminals(new):
+        problems.append("terminals differ (the instance file changed?)")
+    old_method = ((old.get("instance") or {}).get("projection") or {}).get("method")
+    new_method = ((new.get("instance") or {}).get("projection") or {}).get("method")
+    if old_method and old_method != new_method:
+        problems.append(f"projection {new_method!r} differs from the run's {old_method!r} (use --projection {old_method})")
+    for key in _RESUME_PROBLEM_KEYS:
+        if key in old["problem"] and old["problem"].get(key) != new["problem"].get(key):
+            problems.append(f"problem.{key} {new['problem'].get(key)!r} differs from the run's {old['problem'].get(key)!r}")
+    if problems:
+        raise click.ClickException(f"cannot resume {run_dir}: " + "; ".join(problems))
 
 
 def _best_vector(best: dict[str, Any] | None, summary: dict[str, Any] | None) -> np.ndarray:

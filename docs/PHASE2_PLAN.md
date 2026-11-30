@@ -289,6 +289,12 @@ A metaheuristic result is only meaningful against baselines and across seeds.
   - Update `docs/data.md` with the new sources, licences, retrieval dates and attribution.
   - `docs/results.md`: tables and figures for the report.
 
+**Status (2026-11-30): 2F done.** `grzybki.baselines` (FGO, SciPy DE and random search behind one budget wrapper), `grzybki.experiments` and `scripts/run_experiments.py` run 160 cells: FGO on Euclidean and corridor `α ∈ {0.6, 0.3, 0.1}`; DE and random search on Euclidean and `α = 0.3`; both station instances; seeds 0–9; 20k evaluations. The run took 32 min on 16 cores. `scripts/analyze_experiments.py` writes the tables, Wilcoxon tests, figures and median-seed maps, and generates `docs/results.md`. `scripts/collect_results.py` assembles `results/`.
+- FGO finds a lower `J` than random search on every seed of every configuration (p = 0.002).
+- FGO finds a lower `J` than DE on 37 of 40 paired seeds; the result is significant (p ≤ 0.006) everywhere except `poland_stations_15` Euclidean (8/10, p = 0.32).
+- Corridor overlap within 5 km rises from 59–66% (`α = 1`) to 78% (`α = 0.1`).
+- The PSO baseline (optional) was not added. Upgrade-formulation cells (2D) do not exist.
+
 **Budget check.** At ≥100 evals/s, 20k evals take about 3.5 min. The matrix is roughly 3 formulations × 2 instances × ~5 settings × 10 seeds × 4 algorithms ≈ 1,200 runs ≈ 70 CPU-hours. Run cells in parallel processes (one run per process; FGO itself stays sequential), or cut to 5 seeds and 2 baselines.
 
 ## 5. Commit plan
@@ -312,9 +318,9 @@ The rule is the same as Phase 1: one logical change per commit, tests and a CLI 
 | 28 | `feat(problem): corridor aggregation and upgrade encoding with repair` | 2D | property test: always connected |
 | 29 | `feat(problem): upgrade objectives and unit-cost params` | 2D | do-nothing `J = 1` |
 | 30 | `feat(viz): decision map and Pareto plots` | 2D, 2E | front with ≥10 points |
-| 31 | `feat(benchmark): baselines, seeds, and experiment matrix` | 2F | DE/random under same budget |
-| 32 | `feat(problem): optional cost layers (land use, water, Natura 2000, DEM)` | 2C | each layer behind a flag, with attribution |
-| 33 | `docs(phase2): spec, data sources, results` | 2F | results reproducible from docs |
+| 31 | `feat(benchmark): baselines, seeds, and experiment matrix` | 2F ✅ | ✅ DE/random under same budget, 10 seeds, Wilcoxon |
+| 32 | `feat(problem): optional cost layers (land use, water, Natura 2000, DEM)` | 2C ⏭ | not done: optional; needs large external datasets |
+| 33 | `docs(phase2): spec, data sources, results` | 2F ✅ | ✅ `docs/phase2_spec.md`, `docs/results.md`, `results/` |
 
 **Minimum viable Phase 2** = commits 16–27 (comparison plus corridor formulation with the rail layer only). Commits 28–30 (formulation B) and 32 (extra cost layers) are the stretch goals.
 

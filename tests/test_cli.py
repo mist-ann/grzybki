@@ -300,3 +300,20 @@ def test_visualize_rejects_unknown_kind_and_version(tmp_path) -> None:
     result = _visualize(run_dir, tmp_path / "figures")
     assert result.exit_code != 0
     assert "schema version 99" in result.output
+
+
+def test_resume_refuses_changed_instance_or_projection(tmp_path) -> None:
+    instance_path = _make_instance(tmp_path / "tiny.json")
+    run_dir = tmp_path / "run"
+    runner = CliRunner()
+    common = ["optimize", str(instance_path), "--out", str(run_dir), "--population", "6",
+              "--K", "2", "--checkpoint-interval", "6", "--seed", "1"]
+    assert runner.invoke(main, common + ["--max-evals", "12"]).exit_code == 0
+
+    result = runner.invoke(main, common + ["--max-evals", "18", "--K", "1", "--resume", str(run_dir)])
+    assert result.exit_code != 0 and "problem.K" in result.output
+
+    moved = Instance.from_xy("tiny", [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.2, 0.9]], names=["A", "B", "C", "D"])
+    moved.save(instance_path)
+    result = runner.invoke(main, common + ["--max-evals", "18", "--resume", str(run_dir)])
+    assert result.exit_code != 0 and "terminals differ" in result.output

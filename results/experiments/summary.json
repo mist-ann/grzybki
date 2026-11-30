@@ -1,0 +1,408 @@
+{
+  "cells": 160,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "budget": [
+    20000
+  ],
+  "algorithms": [
+    {
+      "instance": "poland_stations_15",
+      "formulation": "euclidean",
+      "algorithm": "FGO",
+      "seeds": 10,
+      "J median [IQR]": "0.9078 [0.9062, 0.9108]",
+      "best": "0.8988",
+      "worst": "0.9120",
+      "evals/s": "515"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "euclidean",
+      "algorithm": "Differential evolution",
+      "seeds": 10,
+      "J median [IQR]": "0.9170 [0.9145, 0.9227]",
+      "best": "0.8874",
+      "worst": "0.9276",
+      "evals/s": "581"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "euclidean",
+      "algorithm": "Random search",
+      "seeds": 10,
+      "J median [IQR]": "0.9483 [0.9463, 0.9516]",
+      "best": "0.9347",
+      "worst": "0.9591",
+      "evals/s": "668"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "corridor_a0.3",
+      "algorithm": "FGO",
+      "seeds": 10,
+      "J median [IQR]": "0.8912 [0.8891, 0.8923]",
+      "best": "0.8829",
+      "worst": "0.8959",
+      "evals/s": "103"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "corridor_a0.3",
+      "algorithm": "Differential evolution",
+      "seeds": 10,
+      "J median [IQR]": "0.8999 [0.8929, 0.9140]",
+      "best": "0.8871",
+      "worst": "0.9202",
+      "evals/s": "126"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "corridor_a0.3",
+      "algorithm": "Random search",
+      "seeds": 10,
+      "J median [IQR]": "0.9324 [0.9270, 0.9381]",
+      "best": "0.9073",
+      "worst": "0.9418",
+      "evals/s": "133"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "euclidean",
+      "algorithm": "FGO",
+      "seeds": 10,
+      "J median [IQR]": "0.9058 [0.9042, 0.9089]",
+      "best": "0.9014",
+      "worst": "0.9103",
+      "evals/s": "232"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "euclidean",
+      "algorithm": "Differential evolution",
+      "seeds": 10,
+      "J median [IQR]": "0.9382 [0.9363, 0.9445]",
+      "best": "0.9289",
+      "worst": "0.9492",
+      "evals/s": "240"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "euclidean",
+      "algorithm": "Random search",
+      "seeds": 10,
+      "J median [IQR]": "0.9560 [0.9509, 0.9574]",
+      "best": "0.9458",
+      "worst": "0.9630",
+      "evals/s": "253"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "corridor_a0.3",
+      "algorithm": "FGO",
+      "seeds": 10,
+      "J median [IQR]": "0.8653 [0.8641, 0.8684]",
+      "best": "0.8610",
+      "worst": "0.8710",
+      "evals/s": "67"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "corridor_a0.3",
+      "algorithm": "Differential evolution",
+      "seeds": 10,
+      "J median [IQR]": "0.8975 [0.8917, 0.9028]",
+      "best": "0.8806",
+      "worst": "0.9073",
+      "evals/s": "69"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "corridor_a0.3",
+      "algorithm": "Random search",
+      "seeds": 10,
+      "J median [IQR]": "0.9134 [0.9104, 0.9168]",
+      "best": "0.9065",
+      "worst": "0.9228",
+      "evals/s": "66"
+    }
+  ],
+  "wilcoxon": [
+    {
+      "instance": "poland_stations_15",
+      "formulation": "euclidean",
+      "comparison": "FGO vs Differential evolution",
+      "pairs": 10,
+      "FGO better": "8/10",
+      "median J difference (FGO - other)": "-0.0096",
+      "Wilcoxon p (two-sided)": "0.3223"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "euclidean",
+      "comparison": "FGO vs Random search",
+      "pairs": 10,
+      "FGO better": "10/10",
+      "median J difference (FGO - other)": "-0.0394",
+      "Wilcoxon p (two-sided)": "0.0020"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "corridor_a0.3",
+      "comparison": "FGO vs Differential evolution",
+      "pairs": 10,
+      "FGO better": "9/10",
+      "median J difference (FGO - other)": "-0.0080",
+      "Wilcoxon p (two-sided)": "0.0059"
+    },
+    {
+      "instance": "poland_stations_15",
+      "formulation": "corridor_a0.3",
+      "comparison": "FGO vs Random search",
+      "pairs": 10,
+      "FGO better": "10/10",
+      "median J difference (FGO - other)": "-0.0406",
+      "Wilcoxon p (two-sided)": "0.0020"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "euclidean",
+      "comparison": "FGO vs Differential evolution",
+      "pairs": 10,
+      "FGO better": "10/10",
+      "median J difference (FGO - other)": "-0.0320",
+      "Wilcoxon p (two-sided)": "0.0020"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "euclidean",
+      "comparison": "FGO vs Random search",
+      "pairs": 10,
+      "FGO better": "10/10",
+      "median J difference (FGO - other)": "-0.0480",
+      "Wilcoxon p (two-sided)": "0.0020"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "corridor_a0.3",
+      "comparison": "FGO vs Differential evolution",
+      "pairs": 10,
+      "FGO better": "10/10",
+      "median J difference (FGO - other)": "-0.0316",
+      "Wilcoxon p (two-sided)": "0.0020"
+    },
+    {
+      "instance": "poland_stations_30",
+      "formulation": "corridor_a0.3",
+      "comparison": "FGO vs Random search",
+      "pairs": 10,
+      "FGO better": "10/10",
+      "median J difference (FGO - other)": "-0.0472",
+      "Wilcoxon p (two-sided)": "0.0020"
+    }
+  ],
+  "alpha_sweep": [
+    {
+      "instance": "poland_stations_15",
+      "alpha": "1 (= euclidean)",
+      "seeds": 10,
+      "J (own objective)": "0.9078 [0.9062, 0.9108]",
+      "J geometric": "0.9078 [0.9062, 0.9108]",
+      "construction cost eq-km": "1597 [1581, 1614]",
+      "length km": "1597",
+      "within 2 km of rail": "36% [34%, 38%]",
+      "within 5 km of rail": "59% [57%, 63%]",
+      "within 5 km of reference": "52% [51%, 56%]",
+      "random control 5 km": "41% [41%, 41%]"
+    },
+    {
+      "instance": "poland_stations_15",
+      "alpha": "0.6",
+      "seeds": 10,
+      "J (own objective)": "0.9084 [0.9041, 0.9134]",
+      "J geometric": "0.9122 [0.9069, 0.9140]",
+      "construction cost eq-km": "1475 [1445, 1484]",
+      "length km": "1628",
+      "within 2 km of rail": "40% [40%, 41%]",
+      "within 5 km of rail": "65% [64%, 68%]",
+      "within 5 km of reference": "58% [58%, 61%]",
+      "random control 5 km": "41% [41%, 41%]"
+    },
+    {
+      "instance": "poland_stations_15",
+      "alpha": "0.3",
+      "seeds": 10,
+      "J (own objective)": "0.8912 [0.8891, 0.8923]",
+      "J geometric": "0.9167 [0.9093, 0.9190]",
+      "construction cost eq-km": "1324 [1295, 1337]",
+      "length km": "1642",
+      "within 2 km of rail": "49% [44%, 51%]",
+      "within 5 km of rail": "75% [68%, 77%]",
+      "within 5 km of reference": "65% [59%, 68%]",
+      "random control 5 km": "41% [41%, 41%]"
+    },
+    {
+      "instance": "poland_stations_15",
+      "alpha": "0.1",
+      "seeds": 10,
+      "J (own objective)": "0.8815 [0.8791, 0.8842]",
+      "J geometric": "0.9245 [0.9203, 0.9343]",
+      "construction cost eq-km": "1202 [1172, 1230]",
+      "length km": "1663",
+      "within 2 km of rail": "53% [51%, 53%]",
+      "within 5 km of rail": "78% [77%, 79%]",
+      "within 5 km of reference": "69% [66%, 70%]",
+      "random control 5 km": "41% [41%, 41%]"
+    },
+    {
+      "instance": "poland_stations_30",
+      "alpha": "1 (= euclidean)",
+      "seeds": 10,
+      "J (own objective)": "0.9058 [0.9042, 0.9089]",
+      "J geometric": "0.9058 [0.9042, 0.9089]",
+      "construction cost eq-km": "2128 [2121, 2139]",
+      "length km": "2128",
+      "within 2 km of rail": "39% [38%, 40%]",
+      "within 5 km of rail": "66% [64%, 67%]",
+      "within 5 km of reference": "59% [58%, 60%]",
+      "random control 5 km": "42% [42%, 42%]"
+    },
+    {
+      "instance": "poland_stations_30",
+      "alpha": "0.6",
+      "seeds": 10,
+      "J (own objective)": "0.9003 [0.8980, 0.9027]",
+      "J geometric": "0.9109 [0.9094, 0.9137]",
+      "construction cost eq-km": "1908 [1899, 1927]",
+      "length km": "2149",
+      "within 2 km of rail": "45% [43%, 47%]",
+      "within 5 km of rail": "72% [69%, 73%]",
+      "within 5 km of reference": "65% [61%, 68%]",
+      "random control 5 km": "42% [42%, 42%]"
+    },
+    {
+      "instance": "poland_stations_30",
+      "alpha": "0.3",
+      "seeds": 10,
+      "J (own objective)": "0.8653 [0.8641, 0.8684]",
+      "J geometric": "0.9163 [0.9151, 0.9178]",
+      "construction cost eq-km": "1752 [1751, 1762]",
+      "length km": "2239",
+      "within 2 km of rail": "50% [50%, 51%]",
+      "within 5 km of rail": "75% [74%, 77%]",
+      "within 5 km of reference": "69% [67%, 72%]",
+      "random control 5 km": "42% [42%, 42%]"
+    },
+    {
+      "instance": "poland_stations_30",
+      "alpha": "0.1",
+      "seeds": 10,
+      "J (own objective)": "0.8519 [0.8509, 0.8539]",
+      "J geometric": "0.9283 [0.9222, 0.9317]",
+      "construction cost eq-km": "1607 [1564, 1621]",
+      "length km": "2291",
+      "within 2 km of rail": "54% [53%, 55%]",
+      "within 5 km of rail": "78% [77%, 79%]",
+      "within 5 km of reference": "73% [73%, 74%]",
+      "random control 5 km": "42% [42%, 42%]"
+    }
+  ],
+  "real_vs_fgo": [
+    {
+      "instance": "poland_stations_15",
+      "FGO formulation": "euclidean",
+      "J geometric FGO": "0.9078 [0.9062, 0.9108]",
+      "J real network": "2.2947",
+      "C km FGO": "1597",
+      "D FGO": "1.314",
+      "FT FGO": "0.37",
+      "Spearman pair length": "0.905"
+    },
+    {
+      "instance": "poland_stations_15",
+      "FGO formulation": "corridor_a0.3",
+      "J geometric FGO": "0.9167 [0.9093, 0.9190]",
+      "J real network": "2.2947",
+      "C km FGO": "1642",
+      "D FGO": "1.337",
+      "FT FGO": "0.41",
+      "Spearman pair length": "0.893"
+    },
+    {
+      "instance": "poland_stations_15",
+      "FGO formulation": "corridor_a0.1",
+      "J geometric FGO": "0.9245 [0.9203, 0.9343]",
+      "J real network": "2.2947",
+      "C km FGO": "1663",
+      "D FGO": "1.347",
+      "FT FGO": "0.40",
+      "Spearman pair length": "0.890"
+    },
+    {
+      "instance": "poland_stations_30",
+      "FGO formulation": "euclidean",
+      "J geometric FGO": "0.9058 [0.9042, 0.9089]",
+      "J real network": "2.1477",
+      "C km FGO": "2128",
+      "D FGO": "1.382",
+      "FT FGO": "0.35",
+      "Spearman pair length": "0.905"
+    },
+    {
+      "instance": "poland_stations_30",
+      "FGO formulation": "corridor_a0.3",
+      "J geometric FGO": "0.9163 [0.9151, 0.9178]",
+      "J real network": "2.1477",
+      "C km FGO": "2239",
+      "D FGO": "1.384",
+      "FT FGO": "0.41",
+      "Spearman pair length": "0.899"
+    },
+    {
+      "instance": "poland_stations_30",
+      "FGO formulation": "corridor_a0.1",
+      "J geometric FGO": "0.9283 [0.9222, 0.9317]",
+      "J real network": "2.1477",
+      "C km FGO": "2291",
+      "D FGO": "1.388",
+      "FT FGO": "0.42",
+      "Spearman pair length": "0.887"
+    }
+  ],
+  "findings": [
+    "**poland_stations_15, euclidean:** FGO finds a lower J than differential evolution on 8/10 seeds (median J 0.9078 vs 0.9170, p = 0.322, not significant); random search on 10/10 seeds (median J 0.9078 vs 0.9483, p = 0.002, significant).",
+    "**poland_stations_15, corridor_a0.3:** FGO finds a lower J than differential evolution on 9/10 seeds (median J 0.8912 vs 0.8999, p = 0.006, significant); random search on 10/10 seeds (median J 0.8912 vs 0.9324, p = 0.002, significant).",
+    "**poland_stations_30, euclidean:** FGO finds a lower J than differential evolution on 10/10 seeds (median J 0.9058 vs 0.9382, p = 0.002, significant); random search on 10/10 seeds (median J 0.9058 vs 0.9560, p = 0.002, significant).",
+    "**poland_stations_30, corridor_a0.3:** FGO finds a lower J than differential evolution on 10/10 seeds (median J 0.8653 vs 0.8975, p = 0.002, significant); random search on 10/10 seeds (median J 0.8653 vs 0.9134, p = 0.002, significant).",
+    "**poland_stations_15, corridor:** lowering alpha from 1 to 0.1 raises the share of FGO length within 5 km of rail from 59% to 78% (random segments about 41%), while the geometric J worsens only from 0.9078 to 0.9245.",
+    "**poland_stations_15, real network:** under the Phase 1 objective the real reference subnetwork scores J = 2.295 against FGO's 0.9078: it is 4.5 times longer (7,178 vs 1,597 km), with similar detour and far higher fault tolerance (see section 3 and results/data/real_network.md).",
+    "**poland_stations_30, corridor:** lowering alpha from 1 to 0.1 raises the share of FGO length within 5 km of rail from 66% to 78% (random segments about 41%), while the geometric J worsens only from 0.9058 to 0.9283.",
+    "**poland_stations_30, real network:** under the Phase 1 objective the real reference subnetwork scores J = 2.148 against FGO's 0.9058: it is 4.3 times longer (9,128 vs 2,128 km), with similar detour and far higher fault tolerance (see section 3 and results/data/real_network.md)."
+  ],
+  "maps": {
+    "poland_stations_15__corridor_a0.1__seed09__comparison": "results/figures/maps/poland_stations_15__corridor_a0.1__seed09__comparison.png",
+    "poland_stations_15__corridor_a0.1__seed09__corridor": "results/figures/maps/poland_stations_15__corridor_a0.1__seed09__corridor.png",
+    "poland_stations_15__corridor_a0.3__seed03__comparison": "results/figures/maps/poland_stations_15__corridor_a0.3__seed03__comparison.png",
+    "poland_stations_15__corridor_a0.3__seed03__corridor": "results/figures/maps/poland_stations_15__corridor_a0.3__seed03__corridor.png",
+    "poland_stations_15__corridor_a0.6__seed00__comparison": "results/figures/maps/poland_stations_15__corridor_a0.6__seed00__comparison.png",
+    "poland_stations_15__corridor_a0.6__seed00__corridor": "results/figures/maps/poland_stations_15__corridor_a0.6__seed00__corridor.png",
+    "poland_stations_15__euclidean__seed00__comparison": "results/figures/maps/poland_stations_15__euclidean__seed00__comparison.png",
+    "poland_stations_30__corridor_a0.1__seed08__comparison": "results/figures/maps/poland_stations_30__corridor_a0.1__seed08__comparison.png",
+    "poland_stations_30__corridor_a0.1__seed08__corridor": "results/figures/maps/poland_stations_30__corridor_a0.1__seed08__corridor.png",
+    "poland_stations_30__corridor_a0.3__seed07__comparison": "results/figures/maps/poland_stations_30__corridor_a0.3__seed07__comparison.png",
+    "poland_stations_30__corridor_a0.3__seed07__corridor": "results/figures/maps/poland_stations_30__corridor_a0.3__seed07__corridor.png",
+    "poland_stations_30__corridor_a0.6__seed07__comparison": "results/figures/maps/poland_stations_30__corridor_a0.6__seed07__comparison.png",
+    "poland_stations_30__corridor_a0.6__seed07__corridor": "results/figures/maps/poland_stations_30__corridor_a0.6__seed07__corridor.png",
+    "poland_stations_30__euclidean__seed03__comparison": "results/figures/maps/poland_stations_30__euclidean__seed03__comparison.png"
+  }
+}

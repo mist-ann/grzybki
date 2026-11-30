@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FGO run: poland_stations_15</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 1100px; padding: 0 1rem; color: #222; }
+    h1, h2 { line-height: 1.2; }
+    .kind { display: inline-block; font-size: .8rem; padding: .15rem .5rem; border-radius: 4px; background: #0072B2; color: white; vertical-align: middle; }
+    table { border-collapse: collapse; margin: .5rem 0 1rem; font-size: .9rem; }
+    th, td { border-bottom: 1px solid #e3e3e3; padding: .25rem .8rem; text-align: left; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    figure { margin: 1rem 0; }
+    img { max-width: 100%; border: 1px solid #ddd; border-radius: 6px; }
+    figcaption { font-weight: 600; margin-bottom: .4rem; }
+    pre { background: #f5f5f5; padding: 1rem; overflow: auto; border-radius: 6px; font-size: .8rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+    .note { color: #555; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>FGO run: poland_stations_15 <span class="kind">corridor</span></h1>
+  <section><h2>Problem</h2><table><tr><td>kind</td><td class='num'>corridor</td></tr><tr><td>instance</td><td class='num'>poland_stations_15</td></tr><tr><td>terminals n</td><td class='num'>15</td></tr><tr><td>Steiner points K</td><td class='num'>13</td></tr><tr><td>weights w1 / w2 / w3</td><td class='num'>0.4 / 0.4 / 0.2</td></tr><tr><td>projection</td><td class='num'>epsg2180</td></tr><tr><td>km per unit</td><td class='num'>629</td></tr><tr><td>alpha (cost near track)</td><td class='num'>0.3</td></tr><tr><td>corridor radius km</td><td class='num'>1</td></tr><tr><td>MST candidates</td><td class='num'>Delaunay + 10 nearest</td></tr><tr><td>cost surface</td><td class='num'>/home/jakub/Desktop/sem7/grzyby/grzybki/data/reference/cost_surface_pl.npz</td></tr><tr><td>terminal MST baseline C (km)</td><td class='num'>1,258</td></tr><tr><td>seed</td><td class='num'>42</td></tr><tr><td>population / budget</td><td class='num'>30 / 20000</td></tr></table></section><section><h2>Best result</h2><table><tr><td>best J</td><td class='num'>0.8979</td></tr><tr><td>C (normalized)</td><td class='num'>2.181</td></tr><tr><td>C km (corridor: equivalent km)</td><td class='num'>1,372</td></tr><tr><td>network length km</td><td class='num'>1,711</td></tr><tr><td>detour D</td><td class='num'>1.338</td></tr><tr><td>fault tolerance FT</td><td class='num'>0.4762</td></tr><tr><td>edges</td><td class='num'>21</td></tr><tr><td>extra edges</td><td class='num'>4</td></tr><tr><td>evaluations</td><td class='num'>20,000</td></tr><tr><td>runtime s</td><td class='num'>220</td></tr></table></section><section><h2>Corridor routing</h2><table><tr><td>links</td><td class='num'>21</td></tr><tr><td>straight-line cost (eq. km)</td><td class='num'>1,372</td></tr><tr><td>least-cost routed cost (eq. km)</td><td class='num'>618</td></tr><tr><td>routed length km</td><td class='num'>2,031</td></tr></table><p class="note">Routing is display-only: the optimizer scores straight links; the map shows each link re-routed along the cheapest raster path.</p></section><section><h2>Comparison with the real rail network</h2><table><tr><th></th><th>FGO</th><th>real</th></tr><tr><td>J</td><td class='num'>0.9214</td><td class='num'>2.295</td></tr><tr><td>C km</td><td class='num'>1,711</td><td class='num'>7,178</td></tr><tr><td>D</td><td class='num'>1.338</td><td class='num'>1.341</td></tr><tr><td>FT</td><td class='num'>0.4762</td><td class='num'>0.9609</td></tr></table><p class="note">Both scored in EPSG:2180 km against one terminal-MST baseline; the real network is the reference subnetwork of length_km shortest paths (11,976 track-km, D_time 1.763).</p><table><tr><th>buffer</th><th>2 km</th><th>5 km</th><th>10 km</th></tr><tr><td>FGO length near reference</td><td class='num'>42%</td><td class='num'>66%</td><td class='num'>89%</td></tr><tr><td>random segments near reference</td><td class='num'>9%</td><td class='num'>21%</td><td class='num'>38%</td></tr><tr><td>reference length near FGO</td><td class='num'>12%</td><td class='num'>21%</td><td class='num'>31%</td></tr><tr><td>FGO length near any rail</td><td class='num'>48%</td><td class='num'>73%</td><td class='num'>94%</td></tr><tr><td>random segments near any rail</td><td class='num'>19%</td><td class='num'>42%</td><td class='num'>68%</td></tr></table><table><tr><td>Spearman, pair path length</td><td class='num'>0.8919</td></tr><tr><td>Spearman, pair detour</td><td class='num'>0.1681</td></tr><tr><td>mean FGO / real path length</td><td class='num'>1.079</td></tr></table></section><section><h2>Figures</h2><div class="grid"><figure><figcaption>Convergence</figcaption><img src="convergence.png" alt="Convergence"></figure><figure><figcaption>Metrics</figcaption><img src="metrics.png" alt="Metrics"></figure><figure><figcaption>Network</figcaption><img src="network.png" alt="Network"></figure><figure><figcaption>Corridor</figcaption><img src="corridor.png" alt="Corridor"></figure><figure><figcaption>Comparison with real rail</figcaption><img src="/home/jakub/Desktop/sem7/grzyby/grzybki/runs/corridor/stations15_a0.3/figures/comparison.png" alt="Comparison with real rail"></figure></div></section><section><h2>Raw data</h2><details><summary>summary.json</summary><pre>{
+  &quot;schema_version&quot;: 2,
+  &quot;created_at&quot;: &quot;2026-11-29T23:20:01.508491+00:00&quot;,
+  &quot;best_score&quot;: 0.8979190804728034,
+  &quot;best_vector&quot;: [
+    0.5345119332276979,
+    0.160002662599675,
+    0.5608786789555,
+    1.0,
+    0.03899282093896672,
+    0.3828621343340439,
+    0.0,
+    0.8189277389103841,
+    0.7420401862882118,
+    0.5858889290378739,
+    0.121977178339023,
+    1.0,
+    0.5971923778791312,
+    0.0,
+    1.0,
+    0.6523242581535431,
+    0.0,
+    0.7862917293579381,
+    0.4849137767250933,
+    0.8200520246276333,
+    0.4404443236471382,
+    0.5622032415971818,
+    0.40769370147204603,
+    0.0,
+    1.0,
+    0.0,
+    0.11108026449928024
+  ],
+  &quot;best_details&quot;: {
+    &quot;metrics&quot;: {
+      &quot;C&quot;: 2.180721667400165,
+      &quot;D&quot;: 1.3376019288354877,
+      &quot;FT&quot;: 0.47619047619047616,
+      &quot;J&quot;: 0.8979190804728034,
+      &quot;C_mst&quot;: 1.9986565785733639,
+      &quot;D_mst&quot;: 1.4998913651133616,
+      &quot;edge_count&quot;: 21,
+      &quot;extra_edge_count&quot;: 4,
+      &quot;km_per_unit&quot;: 629.3480443264884,
+      &quot;C_km&quot;: 1372.4329165986928,
+      &quot;C_mst_km&quot;: 1257.850609005417,
+      &quot;L&quot;: 2.719148981292077,
+      &quot;L_km&quot;: 1711.291093608532
+    },
+    &quot;theta&quot;: 0.11108026449928024
+  },
+  &quot;evaluations&quot;: 20000,
+  &quot;runtime&quot;: 219.9832119250059,
+  &quot;config&quot;: {
+    &quot;population_size&quot;: 30,
+    &quot;max_evals&quot;: 20000,
+    &quot;M&quot;: 0.6,
+    &quot;Ep&quot;: 0.7,
+    &quot;R&quot;: 0.9,
+    &quot;seed&quot;: 42,
+    &quot;nutrient_mode&quot;: &quot;fitness&quot;,
+    &quot;snapshot_interval&quot;: 100,
+    &quot;checkpoint_interval&quot;: 1000,
+    &quot;save_vectors&quot;: false
+  },
+  &quot;artifacts&quot;: {
+    &quot;history&quot;: &quot;history.jsonl&quot;,
+    &quot;snapshots&quot;: &quot;snapshots.jsonl&quot;,
+    &quot;best&quot;: &quot;best.json&quot;
+  }
+}</pre></details><details><summary>best.json</summary><pre>{
+  &quot;schema_version&quot;: 2,
+  &quot;created_at&quot;: &quot;2026-11-29T23:20:01.507003+00:00&quot;,
+  &quot;best_score&quot;: 0.8979190804728034,
+  &quot;best_vector&quot;: [
+    0.5345119332276979,
+    0.160002662599675,
+    0.5608786789555,
+    1.0,
+    0.03899282093896672,
+    0.3828621343340439,
+    0.0,
+    0.8189277389103841,
+    0.7420401862882118,
+    0.5858889290378739,
+    0.121977178339023,
+    1.0,
+    0.5971923778791312,
+    0.0,
+    1.0,
+    0.6523242581535431,
+    0.0,
+    0.7862917293579381,
+    0.4849137767250933,
+    0.8200520246276333,
+    0.4404443236471382,
+    0.5622032415971818,
+    0.40769370147204603,
+    0.0,
+    1.0,
+    0.0,
+    0.11108026449928024
+  ],
+  &quot;best&quot;: {
+    &quot;theta&quot;: 0.11108026449928024,
+    &quot;metrics&quot;: {
+      &quot;C&quot;: 2.180721667400165,
+      &quot;D&quot;: 1.3376019288354877,
+      &quot;FT&quot;: 0.47619047619047616,
+      &quot;J&quot;: 0.8979190804728034,
+      &quot;C_mst&quot;: 1.9986565785733639,
+      &quot;D_mst&quot;: 1.4998913651133616,
+      &quot;edge_count&quot;: 21,
+      &quot;extra_edge_count&quot;: 4,
+      &quot;km_per_unit&quot;: 629.3480443264884,
+      &quot;C_km&quot;: 1372.4329165986928,
+      &quot;C_mst_km&quot;: 1257.850609005417
+    },
+    &quot;graph&quot;: {
+      &quot;terminal_count&quot;: 15,
+      &quot;steiner_count&quot;: 13,
+      &quot;requested_extra_edges&quot;: 4,
+      &quot;points&quot;: [
+        [
+          0.7324818773602909,
+          0.4907939364335497
+        ],
+        [
+          0.6229198888684492,
+          0.10684319994180856
+        ],
+        [
+          0.29694042826113115,
+          0.2909096662502525
+        ],
+        [
+          0.5666383253998533,
+          0.40681514757977155
+        ],
+        [
+          0.2894810949487737,
+          0.5215826531773405
+        ],
+        [
+          0.4784344143294048,
+          0.86385904701904
+        ],
+        [
+          0.04545454545454547,
+          0.7126214780732942
+        ],
+        [
+          0.9109333731712835,
+          0.3211770781137721
+        ],
+        [
+          0.40800495186852986,
+          0.6487133234295762
+        ],
+        [
+          0.9545454545454545,
+          0.6603590921368454
+        ],
+        [
+          0.5171072093300498,
+          0.13957431279910346
+        ],
+        [
+          0.46651557108837255,
+          0.8931568000581914
+        ],
+        [
+          0.5287043222499043,
+          0.23687624617797848
+        ],
+        [
+          0.5294702190629902,
+          0.14335532686904245
+        ],
+        [
+          0.7533719608176347,
+          0.3432620399646063
+        ],
+        [
+          0.5345119332276979,
+          0.160002662599675
+        ],
+        [
+          0.5608786789555,
+          1.0
+        ],
+        [
+          0.03899282093896672,
+          0.3828621343340439
+        ],
+        [
+          0.0,
+          0.8189277389103841
+        ],
+        [
+          0.7420401862882118,
+          0.5858889290378739
+        ],
+        [
+          0.121977178339023,
+          1.0
+        ],
+        [
+          0.5971923778791312,
+          0.0
+        ],
+        [
+          1.0,
+          0.6523242581535431
+        ],
+        [
+          0.0,
+          0.7862917293579381
+        ],
+        [
+          0.4849137767250933,
+          0.8200520246276333
+        ],
+        [
+          0.4404443236471382,
+          0.5622032415971818
+        ],
+        [
+          0.40769370147204603,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      &quot;edges&quot;: [
+        {
+          &quot;u&quot;: 10,
+          &quot;v&quot;: 13,
+          &quot;length&quot;: 0.012928266591227713,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.005384105387317004
+        },
+        {
+          &quot;u&quot;: 13,
+          &quot;v&quot;: 15,
+          &quot;length&quot;: 0.017394041182169504,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.0074521370868503795
+        },
+        {
+          &quot;u&quot;: 5,
+          &quot;v&quot;: 11,
+          &quot;length&quot;: 0.03162937175075415,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.017505404036820923
+        },
+        {
+          &quot;u&quot;: 5,
+          &quot;v&quot;: 24,
+          &quot;length&quot;: 0.04428360134243686,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.03137535356048253
+        },
+        {
+          &quot;u&quot;: 8,
+          &quot;v&quot;: 25,
+          &quot;length&quot;: 0.09239213765271559,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.06311847917370875
+        },
+        {
+          &quot;u&quot;: 1,
+          &quot;v&quot;: 13,
+          &quot;length&quot;: 0.1003293386776757,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.06528208835716458
+        },
+        {
+          &quot;u&quot;: 12,
+          &quot;v&quot;: 15,
+          &quot;length&quot;: 0.07709264684416925,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.06946941292628916
+        },
+        {
+          &quot;u&quot;: 4,
+          &quot;v&quot;: 25,
+          &quot;length&quot;: 0.1563327496803176,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.10544797558051289
+        },
+        {
+          &quot;u&quot;: 0,
+          &quot;v&quot;: 3,
+          &quot;length&quot;: 0.18589384256666985,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.1330484277102492
+        },
+        {
+          &quot;u&quot;: 0,
+          &quot;v&quot;: 14,
+          &quot;length&quot;: 0.14900354379201128,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.1340978342624977
+        },
+        {
+          &quot;u&quot;: 7,
+          &quot;v&quot;: 14,
+          &quot;length&quot;: 0.1591016788183876,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.15155401196907045
+        },
+        {
+          &quot;u&quot;: 8,
+          &quot;v&quot;: 24,
+          &quot;length&quot;: 0.18780819436077498,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.15741337780791112
+        },
+        {
+          &quot;u&quot;: 3,
+          &quot;v&quot;: 12,
+          &quot;length&quot;: 0.17412127614001882,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.16034276254953075
+        },
+        {
+          &quot;u&quot;: 3,
+          &quot;v&quot;: 25,
+          &quot;length&quot;: 0.200175887260998,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.1726345037641797
+        },
+        {
+          &quot;u&quot;: 0,
+          &quot;v&quot;: 9,
+          &quot;length&quot;: 0.2794003835733838,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.18884871767347694
+        },
+        {
+          &quot;u&quot;: 2,
+          &quot;v&quot;: 12,
+          &quot;length&quot;: 0.23797922817243125,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.21126146424636535
+        },
+        {
+          &quot;u&quot;: 4,
+          &quot;v&quot;: 6,
+          &quot;length&quot;: 0.3099109379736151,
+          &quot;kind&quot;: &quot;mst&quot;,
+          &quot;cost&quot;: 0.29111898513414686
+        },
+        {
+          &quot;u&quot;: 10,
+          &quot;v&quot;: 15,
+          &quot;length&quot;: 0.026837322696719793,
+          &quot;kind&quot;: &quot;extra&quot;,
+          &quot;cost&quot;: 0.020294169890286717
+        },
+        {
+          &quot;u&quot;: 11,
+          &quot;v&quot;: 24,
+          &quot;length&quot;: 0.0753843628440501,
+          &quot;kind&quot;: &quot;extra&quot;,
+          &quot;cost&quot;: 0.03997405355467226
+        },
+        {
+          &quot;u&quot;: 1,
+          &quot;v&quot;: 15,
+          &quot;length&quot;: 0.10315956131474266,
+          &quot;kind&quot;: &quot;extra&quot;,
+          &quot;cost&quot;: 0.06767478581897524
+        },
+        {
+          &quot;u&quot;: 10,
+          &quot;v&quot;: 12,
+          &quot;length&quot;: 0.09799060805680761,
+          &quot;kind&quot;: &quot;extra&quot;,
+          &quot;cost&quot;: 0.08742361690965676
+        }
+      ]
+    }
+  },
+  &quot;config&quot;: {
+    &quot;population_size&quot;: 30,
+    &quot;max_evals&quot;: 20000,
+    &quot;M&quot;: 0.6,
+    &quot;Ep&quot;: 0.7,
+    &quot;R&quot;: 0.9,
+    &quot;seed&quot;: 42,
+    &quot;nutrient_mode&quot;: &quot;fitness&quot;,
+    &quot;snapshot_interval&quot;: 100,
+    &quot;checkpoint_interval&quot;: 1000,
+    &quot;save_vectors&quot;: false
+  }
+}</pre></details><details><summary>manifest.json</summary><pre>{
+  &quot;schema_version&quot;: 2,
+  &quot;created_at&quot;: &quot;2026-11-29T23:16:21.276587+00:00&quot;,
+  &quot;command&quot;: &quot;optimize&quot;,
+  &quot;instance&quot;: {
+    &quot;name&quot;: &quot;poland_stations_15&quot;,
+    &quot;n&quot;: 15,
+    &quot;description&quot;: &quot;Main railway stations of the 15 largest Polish cities (the cities of poland_15).&quot;,
+    &quot;source&quot;: &quot;Stations: OpenStreetMap railway=station via Overpass (OSM data 2026-05-31T22:37:44Z). Populations: GeoNames Poland dump, retrieved 2026-11-29. See docs/data.md.&quot;,
+    &quot;license&quot;: &quot;Station coordinates © OpenStreetMap contributors, ODbL 1.0; populations GeoNames, CC BY 4.0. Attribution required.&quot;,
+    &quot;crs&quot;: &quot;EPSG:4326&quot;,
+    &quot;projection&quot;: {
+      &quot;method&quot;: &quot;epsg2180&quot;,
+      &quot;x_min&quot;: 175781.73248637188,
+      &quot;x_max&quot;: 805129.7768128603,
+      &quot;y_min&quot;: 177762.06879261672,
+      &quot;y_max&quot;: 807110.1131191051,
+      &quot;lon0&quot;: 19.21376733333333,
+      &quot;lat0&quot;: 52.006594000000014,
+      &quot;crs&quot;: &quot;EPSG:2180&quot;
+    }
+  },
+  &quot;problem&quot;: {
+    &quot;kind&quot;: &quot;corridor&quot;,
+    &quot;instance&quot;: &quot;poland_stations_15&quot;,
+    &quot;n&quot;: 15,
+    &quot;K&quot;: 13,
+    &quot;dimension&quot;: 27,
+    &quot;weights&quot;: {
+      &quot;w1&quot;: 0.4,
+      &quot;w2&quot;: 0.4,
+      &quot;w3&quot;: 0.2
+    },
+    &quot;alpha&quot;: 0.3,
+    &quot;radius_km&quot;: 1.0,
+    &quot;neighbours&quot;: 10,
+    &quot;cost_surface&quot;: {
+      &quot;path&quot;: &quot;/home/jakub/Desktop/sem7/grzyby/grzybki/data/reference/cost_surface_pl.npz&quot;,
+      &quot;cell_m&quot;: 1000.0,
+      &quot;rail_osm_timestamp&quot;: &quot;2026-11-15T16:40:51Z&quot;
+    },
+    &quot;baseline&quot;: {
+      &quot;C_mst&quot;: 1.9986565785733639,
+      &quot;D_mst&quot;: 1.4998913651133616,
+      &quot;C_mst_km&quot;: 1257.850609005417
+    },
+    &quot;km_per_unit&quot;: 629.3480443264884
+  },
+  &quot;config&quot;: {
+    &quot;population_size&quot;: 30,
+    &quot;max_evals&quot;: 20000,
+    &quot;M&quot;: 0.6,
+    &quot;Ep&quot;: 0.7,
+    &quot;R&quot;: 0.9,
+    &quot;seed&quot;: 42,
+    &quot;nutrient_mode&quot;: &quot;fitness&quot;,
+    &quot;snapshot_interval&quot;: 100,
+    &quot;checkpoint_interval&quot;: 1000,
+    &quot;save_vectors&quot;: false
+  },
+  &quot;environment&quot;: {
+    &quot;python&quot;: &quot;3.12.3&quot;,
+    &quot;platform&quot;: &quot;Linux-7.0.0-43-generic-x86_64-with-glibc2.39&quot;,
+    &quot;grzybki&quot;: &quot;0.1.0&quot;,
+    &quot;numpy&quot;: &quot;2.5.5&quot;,
+    &quot;scipy&quot;: &quot;1.18.1&quot;,
+    &quot;matplotlib&quot;: &quot;3.11.2&quot;,
+    &quot;networkx&quot;: &quot;3.7&quot;
+  },
+  &quot;extra&quot;: {
+    &quot;instance_path&quot;: &quot;/home/jakub/Desktop/sem7/grzyby/grzybki/data/instances/poland_stations_15.json&quot;,
+    &quot;instance&quot;: {
+      &quot;name&quot;: &quot;poland_stations_15&quot;,
+      &quot;description&quot;: &quot;Main railway stations of the 15 largest Polish cities (the cities of poland_15).&quot;,
+      &quot;source&quot;: &quot;Stations: OpenStreetMap railway=station via Overpass (OSM data 2026-05-31T22:37:44Z). Populations: GeoNames Poland dump, retrieved 2026-11-29. See docs/data.md.&quot;,
+      &quot;license&quot;: &quot;Station coordinates © OpenStreetMap contributors, ODbL 1.0; populations GeoNames, CC BY 4.0. Attribution required.&quot;,
+      &quot;crs&quot;: &quot;EPSG:4326&quot;,
+      &quot;terminals&quot;: [
+        {
+          &quot;name&quot;: &quot;Warszawa Centralna&quot;,
+          &quot;lon&quot;: 21.00316,
+          &quot;lat&quot;: 52.22882,
+          &quot;x&quot;: 0.7324818773602909,
+          &quot;y&quot;: 0.4907939364335497
+        },
+        {
+          &quot;name&quot;: &quot;Kraków Główny&quot;,
+          &quot;lon&quot;: 19.94789,
+          &quot;lat&quot;: 50.06842,
+          &quot;x&quot;: 0.6229198888684492,
+          &quot;y&quot;: 0.10684319994180856
+        },
+        {
+          &quot;name&quot;: &quot;Wrocław Główny&quot;,
+          &quot;lon&quot;: 17.03795,
+          &quot;lat&quot;: 51.09792,
+          &quot;x&quot;: 0.29694042826113115,
+          &quot;y&quot;: 0.2909096662502525
+        },
+        {
+          &quot;name&quot;: &quot;Łódź Fabryczna&quot;,
+          &quot;lon&quot;: 19.46961,
+          &quot;lat&quot;: 51.76955,
+          &quot;x&quot;: 0.5666383253998533,
+          &quot;y&quot;: 0.40681514757977155
+        },
+        {
+          &quot;name&quot;: &quot;Poznań Główny&quot;,
+          &quot;lon&quot;: 16.91158,
+          &quot;lat&quot;: 52.40163,
+          &quot;x&quot;: 0.2894810949487737,
+          &quot;y&quot;: 0.5215826531773405
+        },
+        {
+          &quot;name&quot;: &quot;Gdańsk Główny&quot;,
+          &quot;lon&quot;: 18.64419,
+          &quot;lat&quot;: 54.35643,
+          &quot;x&quot;: 0.4784344143294048,
+          &quot;y&quot;: 0.86385904701904
+        },
+        {
+          &quot;name&quot;: &quot;Szczecin Główny&quot;,
+          &quot;lon&quot;: 14.54941,
+          &quot;lat&quot;: 53.41824,
+          &quot;x&quot;: 0.04545454545454547,
+          &quot;y&quot;: 0.7126214780732942
+        },
+        {
+          &quot;name&quot;: &quot;Lublin Główny&quot;,
+          &quot;lon&quot;: 22.56896,
+          &quot;lat&quot;: 51.23129,
+          &quot;x&quot;: 0.9109333731712835,
+          &quot;y&quot;: 0.3211770781137721
+        },
+        {
+          &quot;name&quot;: &quot;Bydgoszcz Główna&quot;,
+          &quot;lon&quot;: 17.9916,
+          &quot;lat&quot;: 53.13529,
+          &quot;x&quot;: 0.40800495186852986,
+          &quot;y&quot;: 0.6487133234295762
+        },
+        {
+          &quot;name&quot;: &quot;Białystok&quot;,
+          &quot;lon&quot;: 23.13544,
+          &quot;lat&quot;: 53.13362,
+          &quot;x&quot;: 0.9545454545454545,
+          &quot;y&quot;: 0.6603590921368454
+        },
+        {
+          &quot;name&quot;: &quot;Katowice&quot;,
+          &quot;lon&quot;: 19.01715,
+          &quot;lat&quot;: 50.25761,
+          &quot;x&quot;: 0.5171072093300498,
+          &quot;y&quot;: 0.13957431279910346
+        },
+        {
+          &quot;name&quot;: &quot;Gdynia Główna&quot;,
+          &quot;lon&quot;: 18.52683,
+          &quot;lat&quot;: 54.52179,
+          &quot;x&quot;: 0.46651557108837255,
+          &quot;y&quot;: 0.8931568000581914
+        },
+        {
+          &quot;name&quot;: &quot;Częstochowa&quot;,
+          &quot;lon&quot;: 19.12097,
+          &quot;lat&quot;: 50.80843,
+          &quot;x&quot;: 0.5287043222499043,
+          &quot;y&quot;: 0.23687624617797848
+        },
+        {
+          &quot;name&quot;: &quot;Sosnowiec Główny&quot;,
+          &quot;lon&quot;: 19.12639,
+          &quot;lat&quot;: 50.27895,
+          &quot;x&quot;: 0.5294702190629902,
+          &quot;y&quot;: 0.14335532686904245
+        },
+        {
+          &quot;name&quot;: &quot;Radom Główny&quot;,
+          &quot;lon&quot;: 21.15538,
+          &quot;lat&quot;: 51.39092,
+          &quot;x&quot;: 0.7533719608176347,
+          &quot;y&quot;: 0.3432620399646063
+        }
+      ],
+      &quot;metadata&quot;: {
+        &quot;generator&quot;: &quot;build_station_instance&quot;,
+        &quot;cities_instance&quot;: &quot;poland_15&quot;,
+        &quot;city&quot;: [
+          &quot;Warsaw&quot;,
+          &quot;Kraków&quot;,
+          &quot;Wrocław&quot;,
+          &quot;Łódź&quot;,
+          &quot;Poznań&quot;,
+          &quot;Gdańsk&quot;,
+          &quot;Szczecin&quot;,
+          &quot;Lublin&quot;,
+          &quot;Bydgoszcz&quot;,
+          &quot;Białystok&quot;,
+          &quot;Katowice&quot;,
+          &quot;Gdynia&quot;,
+          &quot;Częstochowa&quot;,
+          &quot;Sosnowiec&quot;,
+          &quot;Radom&quot;
+        ],
+        &quot;population&quot;: [
+          1702139,
+          816614,
+          672545,
+          639890,
+          536151,
+          487371,
+          395513,
+          336339,
+          330038,
+          295683,
+          286960,
+          257000,
+          248125,
+          227295,
+          226794
+        ],
+        &quot;station_id&quot;: [
+          &quot;node/9814916146&quot;,
+          &quot;node/206270454&quot;,
+          &quot;node/155479759&quot;,
+          &quot;node/4304797718&quot;,
+          &quot;node/646734838&quot;,
+          &quot;node/3784638270&quot;,
+          &quot;node/4005504572&quot;,
+          &quot;node/3457415162&quot;,
+          &quot;node/3437310369&quot;,
+          &quot;node/3298971170&quot;,
+          &quot;node/3246621282&quot;,
+          &quot;node/1964369654&quot;,
+          &quot;node/3455672306&quot;,
+          &quot;node/3455731172&quot;,
+          &quot;node/3444788281&quot;
+        ],
+        &quot;selection&quot;: &quot;Main station per city from grzybki.rail.stations.MAIN_STATIONS, else a &#x27;Główny/Główna&#x27; or same-name station within 15 km.&quot;,
+        &quot;population_source&quot;: &quot;GeoNames PL.zip, retrieved 2026-11-29&quot;,
+        &quot;station_source&quot;: &quot;OpenStreetMap, data timestamp 2026-05-31T22:37:44Z&quot;,
+        &quot;notes&quot;: &quot;Per-terminal lists (city, population, station_id) follow terminal order.&quot;
+      },
+      &quot;projection&quot;: {
+        &quot;method&quot;: &quot;epsg2180&quot;,
+        &quot;x_min&quot;: 175781.73248637188,
+        &quot;x_max&quot;: 805129.7768128603,
+        &quot;y_min&quot;: 177762.06879261672,
+        &quot;y_max&quot;: 807110.1131191051,
+        &quot;lon0&quot;: 19.21376733333333,
+        &quot;lat0&quot;: 52.006594000000014,
+        &quot;crs&quot;: &quot;EPSG:2180&quot;
+      }
+    },
+    &quot;resolved_seed&quot;: 42
+  }
+}</pre></details><details><summary>comparison.json</summary><pre>{
+  &quot;schema_version&quot;: 1,
+  &quot;created_at&quot;: &quot;2026-11-30T07:44:01.193206+00:00&quot;,
+  &quot;run_dir&quot;: &quot;runs/corridor/stations15_a0.3&quot;,
+  &quot;instance&quot;: &quot;poland_stations_15&quot;,
+  &quot;rail_graph&quot;: {
+    &quot;path&quot;: &quot;data/reference/rail_graph_pl&quot;,
+    &quot;osm_timestamp&quot;: &quot;2026-11-15T16:40:51Z&quot;,
+    &quot;total_km&quot;: 18720.375902357886,
+    &quot;attribution&quot;: &quot;© OpenStreetMap contributors, ODbL 1.0&quot;
+  },
+  &quot;J_run&quot;: 0.8979190804728034,
+  &quot;frame&quot;: &quot;EPSG:2180 km&quot;,
+  &quot;weights&quot;: {
+    &quot;w1&quot;: 0.4,
+    &quot;w2&quot;: 0.4,
+    &quot;w3&quot;: 0.2
+  },
+  &quot;baseline&quot;: {
+    &quot;C_mst_km&quot;: 1488.286183689906,
+    &quot;D_mst&quot;: 1.4998913651133616
+  },
+  &quot;fgo&quot;: {
+    &quot;C&quot;: 1711.2910936085325,
+    &quot;D&quot;: 1.3376019288354875,
+    &quot;FT&quot;: 0.47619047619047616,
+    &quot;J&quot;: 0.921417616321089,
+    &quot;C_mst&quot;: 1488.286183689906,
+    &quot;D_mst&quot;: 1.4998913651133616,
+    &quot;edge_count&quot;: 21,
+    &quot;extra_edge_count&quot;: 4,
+    &quot;km_per_unit&quot;: 1.0,
+    &quot;C_km&quot;: 1711.2910936085325,
+    &quot;C_mst_km&quot;: 1488.286183689906
+  },
+  &quot;real&quot;: {
+    &quot;C&quot;: 7178.252197175579,
+    &quot;D&quot;: 1.341164920844493,
+    &quot;FT&quot;: 0.9609483960948396,
+    &quot;J&quot;: 2.2947468391952617,
+    &quot;C_mst&quot;: 1488.286183689906,
+    &quot;D_mst&quot;: 1.4998913651133616,
+    &quot;edge_count&quot;: 717,
+    &quot;extra_edge_count&quot;: 0,
+    &quot;km_per_unit&quot;: 1.0,
+    &quot;C_km&quot;: 7178.252197175579,
+    &quot;C_mst_km&quot;: 1488.286183689906,
+    &quot;track_km&quot;: 11975.915801303487,
+    &quot;D_time&quot;: 1.7628951774668489,
+    &quot;path_weight&quot;: &quot;length_km&quot;
+  },
+  &quot;snap&quot;: {
+    &quot;max_m&quot;: 421.90509015879843,
+    &quot;mean_m&quot;: 211.24244495534975,
+    &quot;split_edges&quot;: 2,
+    &quot;terminals&quot;: [
+      {
+        &quot;name&quot;: &quot;Warszawa Centralna&quot;,
+        &quot;distance_m&quot;: 236.8878931129449,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Kraków Główny&quot;,
+        &quot;distance_m&quot;: 251.79613248696677,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Wrocław Główny&quot;,
+        &quot;distance_m&quot;: 223.24260387851186,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Łódź Fabryczna&quot;,
+        &quot;distance_m&quot;: 267.0858415639045,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Poznań Główny&quot;,
+        &quot;distance_m&quot;: 36.415130340680996,
+        &quot;split&quot;: true
+      },
+      {
+        &quot;name&quot;: &quot;Gdańsk Główny&quot;,
+        &quot;distance_m&quot;: 421.90509015879843,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Szczecin Główny&quot;,
+        &quot;distance_m&quot;: 149.37943715513674,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Lublin Główny&quot;,
+        &quot;distance_m&quot;: 207.58701118172726,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Bydgoszcz Główna&quot;,
+        &quot;distance_m&quot;: 189.09809916025785,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Białystok&quot;,
+        &quot;distance_m&quot;: 73.00850944467658,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Katowice&quot;,
+        &quot;distance_m&quot;: 262.3156095812116,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Gdynia Główna&quot;,
+        &quot;distance_m&quot;: 371.58445066317324,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Częstochowa&quot;,
+        &quot;distance_m&quot;: 56.66456201720016,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Sosnowiec Główny&quot;,
+        &quot;distance_m&quot;: 407.42972725827946,
+        &quot;split&quot;: false
+      },
+      {
+        &quot;name&quot;: &quot;Radom Główny&quot;,
+        &quot;distance_m&quot;: 14.236576326775877,
+        &quot;split&quot;: true
+      }
+    ]
+  },
+  &quot;overlap&quot;: {
+    &quot;buffers_km&quot;: [
+      2.0,
+      5.0,
+      10.0
+    ],
+    &quot;precision&quot;: {
+      &quot;2km&quot;: 0.4248105718326429,
+      &quot;5km&quot;: 0.6571822460809553,
+      &quot;10km&quot;: 0.8912368935602756
+    },
+    &quot;recall&quot;: {
+      &quot;2km&quot;: 0.12153427379426229,
+      &quot;5km&quot;: 0.21143417720846316,
+      &quot;10km&quot;: 0.3091074160559606
+    },
+    &quot;random_control&quot;: {
+      &quot;2km&quot;: 0.09196446078431371,
+      &quot;5km&quot;: 0.21490563725490194,
+      &quot;10km&quot;: 0.3792941176470588
+    },
+    &quot;precision_full_network&quot;: {
+      &quot;2km&quot;: 0.48342086606945167,
+      &quot;5km&quot;: 0.7301933276673275,
+      &quot;10km&quot;: 0.9350525181628222
+    },
+    &quot;random_control_full_network&quot;: {
+      &quot;2km&quot;: 0.18821200980392155,
+      &quot;5km&quot;: 0.4185784313725489,
+      &quot;10km&quot;: 0.6785845588235293
+    },
+    &quot;random_segment_km&quot;: 81.49005207659678,
+    &quot;random_count&quot;: 2000,
+    &quot;random_seed&quot;: 0,
+    &quot;note&quot;: &quot;precision: share of FGO length near the reference subnetwork; recall: share of reference length near FGO; random_control: precision of random straight segments as long as the mean FGO edge, centred in the terminals&#x27; bounding box; *_full_network: the same against the whole rail graph instead of the reference subnetwork&quot;
+  },
+  &quot;pairs&quot;: {
+    &quot;count&quot;: 105,
+    &quot;spearman_path_km&quot;: 0.8919344806137258,
+    &quot;spearman_detour&quot;: 0.16808259568540498,
+    &quot;mean_path_ratio_fgo_to_real&quot;: 1.078546383923317
+  },
+  &quot;settings&quot;: {
+    &quot;node_radius_m&quot;: 500.0,
+    &quot;reference_speed_kmh&quot;: 160.0
+  }
+}</pre></details></section>
+</body>
+</html>
