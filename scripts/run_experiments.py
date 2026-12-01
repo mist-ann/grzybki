@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the Phase 2F experiment matrix in parallel, one JSON per cell.
+"""Run the real-network experiment matrix in parallel, one JSON per cell.
 
 Cells already present in the output directory are skipped, so an interrupted
 run can be resumed. See ``grzybki.experiments.default_matrix`` for the matrix
@@ -55,7 +55,7 @@ def _cost(cell: Cell) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path("results/experiments/cells"))
+    parser.add_argument("--out", type=Path, default=Path("runs/collected/experiments/cells"))
     parser.add_argument("--seeds", type=int, default=10)
     parser.add_argument("--budget", type=int, default=DEFAULT_BUDGET)
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 4))

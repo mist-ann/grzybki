@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build station instances (poland_stations_<n>.json) from the Phase 1 city sets.
+"""Build station instances (poland_stations_<n>.json) from the original city sets.
 
-Each Phase 1 city (``data/instances/poland_<n>.json``) is replaced by its main
+Each original city (``data/instances/poland_<n>.json``) is replaced by its main
 railway station from the OSM station cache (``scripts/fetch_osm_stations.py``).
 City populations come from the GeoNames dump cached by
 ``scripts/fetch_poland_cities.py``. Both caches must already exist; this
@@ -24,8 +24,6 @@ import json
 import sys
 from pathlib import Path
 from types import ModuleType
-
-import numpy as np
 
 from grzybki.problem.instance import Instance, Terminal
 from grzybki.rail.stations import load_stations, pick_main_station
@@ -83,7 +81,7 @@ def build_instance(
         source=(
             f"Stations: OpenStreetMap railway=station via Overpass "
             f"(OSM data {osm_timestamp}). Populations: GeoNames Poland dump, "
-            f"retrieved {retrieved}. See docs/data.md."
+            f"retrieved {retrieved}."
         ),
         license=(
             f"Station coordinates {OSM_ATTRIBUTION}; populations "

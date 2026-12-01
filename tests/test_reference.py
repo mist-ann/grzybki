@@ -8,7 +8,7 @@ from click.testing import CliRunner
 from grzybki.cli import main
 from grzybki.config import ObjectiveWeights
 from grzybki.problem import Instance
-from grzybki.problem.graph import Edge, NetworkGraph, minimum_spanning_tree_edges
+from grzybki.problem.graph import NetworkGraph, minimum_spanning_tree_edges
 from grzybki.problem.reference import (
     buffer_share,
     compare_with_rail,

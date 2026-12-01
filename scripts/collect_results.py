@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble the self-contained ``results/`` folder.
+"""Assemble the self-contained experiment output folder.
 
 Run after ``scripts/analyze_experiments.py``. Adds data summaries (rail graph,
 stations, demand, real network), overview maps, the seed-42 single-run
-gallery from ``runs/`` and ``results/README.md``.
+gallery from ``runs/`` and a ``README.md`` describing the outputs.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ FIGURE_FILES = ("network.png", "corridor.png", "corridor.json", "comparison.png"
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--results", type=Path, default=Path("results"))
+    parser.add_argument("--results", type=Path, default=Path("runs/collected"))
     parser.add_argument("--rail-graph", default="data/reference/rail_graph_pl")
     parser.add_argument("--cost-surface", default="data/reference/cost_surface_pl.npz")
     args = parser.parse_args()
@@ -66,7 +66,7 @@ def main() -> int:
     plot_rail_graph(rail, results / "figures" / "rail_graph.png")
     plot_cost_surface(surface, results / "figures" / "cost_surface.png")
     gallery = copy_single_runs(results / "single_runs")
-    log = Path("results_experiments.log")
+    log = Path("experiments.log")
     if log.exists():
         shutil.move(str(log), results / "experiments" / "run.log")
     write_readme(results, rail_summary, station_rows, demand_rows, real_rows, gallery)
@@ -201,9 +201,7 @@ def write_rows(stem: Path, rows: list[dict[str, Any]]) -> None:
     import csv
 
     headers = list(rows[0])
-    lines = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
-    lines += ["| " + " | ".join(str(r[h]) for h in headers) + " |" for r in rows]
-    stem.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    stem.with_suffix(".md").write_text(table(rows) + "\n", encoding="utf-8")
     with stem.with_suffix(".csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=headers)
         writer.writeheader()
@@ -222,10 +220,9 @@ def write_readme(results: Path, rail_summary: dict, stations: list, demand: list
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
     maps = sorted((results / "figures" / "maps").glob("*.png")) if (results / "figures" / "maps").exists() else []
     gallery_lines = [f"- `single_runs/{name}/` — " + ", ".join(f"`{f}`" for f in files if f.startswith("figures/")) for name, files in gallery.items()]
-    text = f"""# grzybki — results
+    text = f"""# grzybki — collected runs
 
-Everything produced for Phase 2, in one place. The written analysis with all tables is
-[`docs/results.md`](../docs/results.md); the specification is [`docs/phase2_spec.md`](../docs/phase2_spec.md).
+Everything produced for the real-network work, in one place.
 
 ## Contents
 

@@ -56,7 +56,7 @@ def main() -> None:
     type=click.Choice(["euclidean", "corridor"]),
     default="euclidean",
     show_default=True,
-    help="Formulation: Phase 1 Euclidean, or corridor-aware construction cost.",
+    help="Formulation: Euclidean, or corridor-aware construction cost.",
 )
 @click.option(
     "--cost-surface",
@@ -69,7 +69,7 @@ def main() -> None:
     type=float,
     default=0.3,
     show_default=True,
-    help="Corridor problem: cost multiplier near existing track (1 = Phase 1).",
+    help="Corridor problem: cost multiplier near existing track (1 = Euclidean).",
 )
 @click.option(
     "--corridor-radius",

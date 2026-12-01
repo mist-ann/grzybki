@@ -19,7 +19,7 @@ NON_RAIL_STATION_TYPES = frozenset(
     {"subway", "light_rail", "monorail", "funicular", "miniature", "tram"}
 )
 
-# Main station per Phase 1 city (instance spelling -> OSM station name). Used
+# Main station per original city (instance spelling -> OSM station name). Used
 # before the name heuristic in ``pick_main_station``. Where a city has several
 # large stations, the one with most long-distance services is chosen.
 MAIN_STATIONS: dict[str, str] = {

@@ -1,4 +1,4 @@
-"""Phase 2F experiment matrix: formulations x instances x algorithms x seeds."""
+"""Real-network experiment matrix: formulations x instances x algorithms x seeds."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class Cell:
 def default_matrix(seeds: Iterable[int] = range(10)) -> list[Cell]:
     """FGO on every configuration; DE and random search on Euclidean and
     corridor ``alpha = 0.3``. ``alpha = 1`` is omitted because it is exactly
-    the Euclidean formulation (see docs/data.md)."""
+    the Euclidean formulation."""
     seeds = list(seeds)
     cells = []
     for instance in INSTANCES:

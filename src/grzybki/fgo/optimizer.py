@@ -271,7 +271,7 @@ class FGOOptimizer:
         self,
         index: int,
         candidate: np.ndarray,
-        phase: str,
+        stage: str,
         operator: str,
     ) -> None:
         candidate = clip_vector(candidate)
@@ -286,7 +286,7 @@ class FGOOptimizer:
                 self.best_vector = candidate.copy()
                 self.best_payload = payload
         self._append_history(
-            self._record(phase, operator, accepted, score, payload, candidate)
+            self._record(stage, operator, accepted, score, payload, candidate)
         )
         self._maybe_snapshot()
         self._maybe_checkpoint()
@@ -303,7 +303,7 @@ class FGOOptimizer:
 
     def _record(
         self,
-        phase: str,
+        stage: str,
         operator: str,
         accepted: bool,
         score: float,
@@ -313,7 +313,7 @@ class FGOOptimizer:
         record: dict[str, Any] = {
             "t": self.t,
             "iteration": self.iteration,
-            "phase": phase,
+            "stage": stage,
             "operator": operator,
             "accepted": bool(accepted),
             "score": float(score),

@@ -1,7 +1,7 @@
 {
   "name": "poland_stations_30",
   "description": "Main railway stations of the 30 largest Polish cities (the cities of poland_30).",
-  "source": "Stations: OpenStreetMap railway=station via Overpass (OSM data 2026-05-31T22:37:44Z). Populations: GeoNames Poland dump, retrieved 2026-11-29. See docs/data.md.",
+  "source": "Stations: OpenStreetMap railway=station via Overpass (OSM data 2026-05-31T22:37:44Z). Populations: GeoNames Poland dump, retrieved 2026-11-29.",
   "license": "Station coordinates © OpenStreetMap contributors, ODbL 1.0; populations GeoNames, CC BY 4.0. Attribution required.",
   "crs": "EPSG:4326",
   "terminals": [

@@ -1,7 +1,7 @@
 {
   "name": "poland_5000",
   "description": "Polish settlement terminal set (5000 largest places by population) for idealized FGO experiments.",
-  "source": "GeoNames Poland dump (PL.zip), download.geonames.org, retrieved 2026-11-17; see docs/data.md",
+  "source": "GeoNames Poland dump (PL.zip), download.geonames.org, retrieved 2026-11-17",
   "license": "CC-BY-4.0 (GeoNames); attribution required.",
   "crs": "EPSG:4326",
   "terminals": [

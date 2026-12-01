@@ -1,7 +1,7 @@
 """Problem-independent interface between the optimizer and a formulation.
 
-Every formulation (Phase 1 Euclidean Steiner network, Phase 2 corridor and
-upgrade problems) maps a vector in ``[0, 1]^dimension`` to an
+Every formulation (the Euclidean Steiner network, the corridor and upgrade
+problems) maps a vector in ``[0, 1]^dimension`` to an
 :class:`Evaluation`. The optimizer only reads ``Evaluation.score``; export and
 visualization read the plain-dict ``metrics`` so they need not know which
 metric set a formulation produces.

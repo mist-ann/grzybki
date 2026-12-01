@@ -3,7 +3,8 @@
 ``T[i, j] = P_i * P_j / d_ij ** gamma``, symmetric with a zero diagonal and
 normalized so that ``T.sum() == 1`` (each unordered pair appears twice). A
 demand-weighted mean of a pair quantity ``x`` is ``(T * x).sum()``. The
-unweighted mode gives every pair the same weight, matching Phase 1's ``D``.
+unweighted mode gives every pair the same weight, matching the Euclidean
+formulation's ``D``.
 """
 
 from __future__ import annotations

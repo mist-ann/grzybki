@@ -18,8 +18,8 @@ from scipy.sparse.csgraph import dijkstra
 
 from grzybki.rail import TopologyConfig, build_rail_graph, load_overpass, to_epsg2180
 
-# Sanity check from docs/PHASE2_PLAN.md: rail distance between the two main
-# stations is about 290 km. Coordinates are approximate station positions.
+# Sanity check: rail distance between the two main stations is about 290 km.
+# Coordinates are approximate station positions.
 CHECK_FROM = ("Warszawa Centralna", 21.0030, 52.2288)
 CHECK_TO = ("Kraków Główny", 19.9474, 50.0681)
 CHECK_KM = 290.0

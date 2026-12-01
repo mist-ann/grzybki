@@ -1,7 +1,7 @@
 """Real-network baseline: reference subnetwork and comparison with FGO.
 
 Both networks are scored in one frame, EPSG:2180 kilometres, with the
-Phase 1 definitions from ``problem.metrics`` and one MST baseline built from
+base metric definitions from ``problem.metrics`` and one MST baseline built from
 the instance's terminals. ``J_real`` and ``J_FGO`` are therefore directly
 comparable; ``J = 1`` is still the terminal-only MST.
 
