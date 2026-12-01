@@ -14,13 +14,13 @@ import numpy as np
 from .. import __version__
 
 # Run-directory schema versions:
-#   1: original Phase 1 layout; manifest.problem has no "kind".
+#   1: original layout; manifest.problem has no "kind".
 #   2: manifest.problem.kind names the formulation (e.g. "euclidean"), next to
 #      that problem's parameters. Other files are unchanged.
 SCHEMA_VERSION = 2
 SUPPORTED_SCHEMA_VERSIONS = (1, 2)
 
-# Version 1 runs could only come from the Phase 1 Euclidean decoder.
+# Version 1 runs could only come from the Euclidean decoder.
 V1_PROBLEM_KIND = "euclidean"
 
 

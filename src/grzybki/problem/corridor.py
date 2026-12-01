@@ -1,6 +1,7 @@
-"""Corridor-aware Steiner network (Phase 2C, ``kind="corridor"``).
+"""Corridor-aware Steiner network (``kind="corridor"``).
 
-Same encoding as Phase 1, ``x = (x1, y1, ..., xK, yK, theta)``, in the same
+Same encoding as the Euclidean formulation,
+``x = (x1, y1, ..., xK, yK, theta)``, in the same
 normalized frame (the instance's EPSG:2180 projection). Only the edge cost
 changes: a straight link costs the line integral of the cost surface along
 it, so building near existing track (multiplier ``alpha``) is cheaper.
@@ -8,7 +9,7 @@ it, so building near existing track (multiplier ``alpha``) is cheaper.
 * The MST minimizes cost over Delaunay edges plus each point's ``neighbours``
   nearest points (``neighbours=None``: all pairs). The Euclidean MST is a
   subgraph of the Delaunay triangulation, so ``alpha = 1`` reproduces
-  Phase 1 exactly.
+  the Euclidean formulation exactly.
 * Extra edges (``theta``) are Delaunay edges ranked by cost.
 * ``C`` is construction cost in normalized length units (``C_km``: in
   "equivalent new-line km"), normalized by the terminal-only cost-MST. ``D``

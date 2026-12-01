@@ -385,9 +385,9 @@
     "**poland_stations_30, euclidean:** FGO finds a lower J than differential evolution on 10/10 seeds (median J 0.9058 vs 0.9382, p = 0.002, significant); random search on 10/10 seeds (median J 0.9058 vs 0.9560, p = 0.002, significant).",
     "**poland_stations_30, corridor_a0.3:** FGO finds a lower J than differential evolution on 10/10 seeds (median J 0.8653 vs 0.8975, p = 0.002, significant); random search on 10/10 seeds (median J 0.8653 vs 0.9134, p = 0.002, significant).",
     "**poland_stations_15, corridor:** lowering alpha from 1 to 0.1 raises the share of FGO length within 5 km of rail from 59% to 78% (random segments about 41%), while the geometric J worsens only from 0.9078 to 0.9245.",
-    "**poland_stations_15, real network:** under the Phase 1 objective the real reference subnetwork scores J = 2.295 against FGO's 0.9078: it is 4.5 times longer (7,178 vs 1,597 km), with similar detour and far higher fault tolerance (see section 3 and results/data/real_network.md).",
+    "**poland_stations_15, real network:** under the Euclidean objective the real reference subnetwork scores J = 2.295 against FGO's 0.9078: it is 4.5 times longer (7,178 vs 1,597 km), with similar detour and far higher fault tolerance (see section 3 and results/data/real_network.md).",
     "**poland_stations_30, corridor:** lowering alpha from 1 to 0.1 raises the share of FGO length within 5 km of rail from 66% to 78% (random segments about 41%), while the geometric J worsens only from 0.9058 to 0.9283.",
-    "**poland_stations_30, real network:** under the Phase 1 objective the real reference subnetwork scores J = 2.148 against FGO's 0.9058: it is 4.3 times longer (9,128 vs 2,128 km), with similar detour and far higher fault tolerance (see section 3 and results/data/real_network.md)."
+    "**poland_stations_30, real network:** under the Euclidean objective the real reference subnetwork scores J = 2.148 against FGO's 0.9058: it is 4.3 times longer (9,128 vs 2,128 km), with similar detour and far higher fault tolerance (see section 3 and results/data/real_network.md)."
   ],
   "maps": {
     "poland_stations_15__corridor_a0.1__seed09__comparison": "results/figures/maps/poland_stations_15__corridor_a0.1__seed09__comparison.png",

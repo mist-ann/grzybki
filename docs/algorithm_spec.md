@@ -1,6 +1,6 @@
 # Algorithm specification
 
-This document describes the Phase 1 implementation. It follows `FGO_opis_algorytmu.docx` and the approved `PLAN.md`; documented deviations are called out explicitly.
+This document describes the Euclidean implementation. It follows `FGO_opis_algorytmu.docx` and the approved algorithm description; documented deviations are called out explicitly.
 
 ## 1. Problem representation
 
@@ -159,7 +159,7 @@ keep_old_j = (R_j < r3)
 child_j = old_j if keep_old_j else candidate_j
 ```
 
-`r3` is a scalar uniform draw; `R_j` is a fresh uniform vector. This matches the approved PLAN and the reference implementation.
+`r3` is a scalar uniform draw; `R_j` is a fresh uniform vector. This matches the approved algorithm description and the reference implementation.
 
 ### 4.4 Exploration
 
@@ -167,7 +167,7 @@ child_j = old_j if keep_old_j else candidate_j
 candidate = S_i + G_i * (S_a - S_b)
 ```
 
-The candidate is then crossed over with `S_i`. The implementation follows the approved PLAN and reference code, which use `S_a - S_b`. The docx equation (7) prints `S_a - S_c`; that difference is treated as a typo.
+The candidate is then crossed over with `S_i`. The implementation follows the approved algorithm description and reference code, which use `S_a - S_b`. The docx equation (7) prints `S_a - S_c`; that difference is treated as a typo.
 
 ### 4.5 Exploitation
 
@@ -208,7 +208,7 @@ D_ep2 = S_c - S_best
 candidate = S_i + r5 * E_L * D_ep1 + (1 - r5) * E_L * D_ep2
 ```
 
-`r5` is a scalar. The candidate is crossed over with `S_i`. This follows the docx and the approved PLAN. The reference MATLAB code uses `S_b - S_c` and `S_a - S_best`; that difference is not used here.
+`r5` is a scalar. The candidate is crossed over with `S_i`. This follows the docx and the approved algorithm description. The reference MATLAB code uses `S_b - S_c` and `S_a - S_best`; that difference is not used here.
 
 ### 4.7 Germination
 
@@ -220,7 +220,7 @@ spore = (tau * S_best + (1 - tau) * S_a + S_b) / 2
       + mu * |(S_c + S_a + S_b) / 3 - S_i|
 ```
 
-The candidate is crossed over with `S_i`. `mu` is a scalar, as specified by the approved PLAN; the MATLAB reference draws a separate `mu` for each dimension.
+The candidate is crossed over with `S_i`. `mu` is a scalar, as specified by the approved algorithm description; the MATLAB reference draws a separate `mu` for each dimension.
 
 ### 4.8 Selection
 
@@ -236,7 +236,7 @@ The population member, its fitness, and the global best are updated only when th
 
 - Initialization evaluates exactly `N` random vectors.
 - Every candidate evaluation increments `t` before the history record is written.
-- History records contain `t`, `iteration`, `phase` (`init`, `tip`, or `branch`), `operator`, `accepted`, `score`, and `best_score`.
+- History records contain `t`, `iteration`, `stage` (`init`, `tip`, or `branch`), `operator`, `accepted`, `score`, and `best_score`.
 - Metrics and `theta` are stored under `details`; candidate vectors are stored only when `save_vectors` is enabled.
 - Snapshots are written every `snapshot_interval` evaluations and forced at the start and end of a run.
 - Checkpoints are written every `checkpoint_interval` evaluations and forced at the end. `state.npz` stores population, fitness, best vector, best score, `t`, and iteration; `state.json` stores the RNG state.
@@ -251,4 +251,4 @@ The RNG is a NumPy `Generator` seeded from `FGOConfig.seed`. A negative seed mea
 - `theta` enters through `floor(theta * m)`, so the objective is piecewise constant in `theta` and many candidates are neutral.
 - The decoder is Euclidean and does not use real rail geometry, terrain, construction costs, capacity, or schedules.
 - The fault-tolerance metric tests single-edge removal only; it does not model node failures or multi-edge failures.
-- The Phase 1 graph is undirected and unweighted apart from Euclidean edge length.
+- The Euclidean graph is undirected and unweighted apart from edge length.

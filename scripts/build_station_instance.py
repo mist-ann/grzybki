@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build station instances (poland_stations_<n>.json) from the Phase 1 city sets.
+"""Build station instances (poland_stations_<n>.json) from the original city sets.
 
-Each Phase 1 city (``data/instances/poland_<n>.json``) is replaced by its main
+Each original city (``data/instances/poland_<n>.json``) is replaced by its main
 railway station from the OSM station cache (``scripts/fetch_osm_stations.py``).
 City populations come from the GeoNames dump cached by
 ``scripts/fetch_poland_cities.py``. Both caches must already exist; this

@@ -18,7 +18,7 @@
 # Logs:      runs/_parallel_logs/<instance>.log
 # Status:    runs/_parallel_logs/status.tsv    (name<TAB>ok|skipped|optimize_failed|visualize_failed)
 #
-# Concurrency plan (12 cores / ~10 GB free RAM):
+# Concurrency budget (12 cores / ~10 GB free RAM):
 #   5000-size: 2 at a time (~3 GB each)
 #   1000-size then 500-size: 2 at a time (sequential pools)
 #   small (100/50/30/15): 4 at a time

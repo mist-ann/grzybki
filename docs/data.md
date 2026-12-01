@@ -7,7 +7,7 @@
 | File | Terminals | Purpose |
 | --- | --- | --- |
 | `data/instances/poland_15.json` | 15 | Fast experiments and smoke runs |
-| `data/instances/poland_30.json` | 30 | Main Phase 1 comparison runs |
+| `data/instances/poland_30.json` | 30 | Main Euclidean comparison runs |
 | `data/instances/poland_{50,100,500,1000,5000}.json` | 50–5,000 | Scaling studies and stress runs |
 
 Regenerate them (writes JSON files into `data/instances/`, caches the ~2 MB dump under `data/reference/`, which is ignored by Git):
@@ -178,7 +178,7 @@ Populations are GeoNames values; some are rounded (Gdynia 257,000, Tychy 130,000
 
 ### Demand
 
-`grzybki.rail.demand.instance_demand(instance)` returns the gravity matrix `T_ij = P_i P_j / d_ij^γ`. Here `P` is `metadata.population`, `d` is the great-circle distance in km (raised to at least 1 km), and γ = 1 by default. The matrix is symmetric with a zero diagonal and `T.sum() == 1`, so a demand-weighted mean of a pair quantity `x` is `(T * x).sum()`. `weighted=False` gives every pair the same weight, matching Phase 1's unweighted `D`. With γ = 1 on `poland_stations_30`, the top pairs are Warszawa–Łódź (3.2% of demand), Katowice–Sosnowiec (2.8%) and Gdańsk–Gdynia (2.2%). The eight Upper Silesian cities together take 22.6%, so choose γ with care for demand-weighted objectives.
+`grzybki.rail.demand.instance_demand(instance)` returns the gravity matrix `T_ij = P_i P_j / d_ij^γ`. Here `P` is `metadata.population`, `d` is the great-circle distance in km (raised to at least 1 km), and γ = 1 by default. The matrix is symmetric with a zero diagonal and `T.sum() == 1`, so a demand-weighted mean of a pair quantity `x` is `(T * x).sum()`. `weighted=False` gives every pair the same weight, matching the Euclidean formulation's unweighted `D`. With γ = 1 on `poland_stations_30`, the top pairs are Warszawa–Łódź (3.2% of demand), Katowice–Sosnowiec (2.8%) and Gdańsk–Gdynia (2.2%). The eight Upper Silesian cities together take 22.6%, so choose γ with care for demand-weighted objectives.
 
 ### BDOT10k WFS
 
@@ -198,9 +198,9 @@ The service exposes the county index (`ms:BDOT10k_powiaty`) as a WFS layer. Rail
 
 Attribution: GUGiK BDOT10k open data.
 
-## Reference data for Phase 2
+## Reference data for the real network
 
-The following sources are useful for the real-network phase. They are not bundled, and each has its own license and attribution requirements.
+The following sources are useful for the real-network work. They are not bundled, and each has its own license and attribution requirements.
 
 | Source | Use | License/terms |
 | --- | --- | --- |
@@ -270,13 +270,13 @@ Under this objective, the real network is much more expensive, 4–4.5 times the
 
 ## Corridor-aware formulation (`--problem corridor`)
 
-`scripts/build_cost_surface.py` rasterizes the distance from each 1 km cell to the nearest rail line (780 × 732 cells, about 12 s, 1.5 MB). The multiplier is `alpha` within `--corridor-radius` of track and 1 elsewhere, applied at load time, so an `alpha` sweep needs no rebuild. `grzybki.problem.corridor.CorridorProblem` uses Phase 1's encoding and normalized frame (EPSG:2180 is required). A link costs the line integral of the multiplier, sampled once per cell. The MST minimizes cost over Delaunay edges plus 10 nearest neighbours per point; this contains the Euclidean MST, so `alpha = 1` is Phase 1. Extra edges are ranked by cost. `C` is cost normalized by the terminal-only cost-MST, and `C_km` is equivalent new-line km. `D` and `FT` are unchanged. `visualize` also draws `corridor.png`, which re-routes each link along its least-cost raster path for display only, and writes `corridor.json`.
+`scripts/build_cost_surface.py` rasterizes the distance from each 1 km cell to the nearest rail line (780 × 732 cells, about 12 s, 1.5 MB). The multiplier is `alpha` within `--corridor-radius` of track and 1 elsewhere, applied at load time, so an `alpha` sweep needs no rebuild. `grzybki.problem.corridor.CorridorProblem` uses the Euclidean encoding and normalized frame (EPSG:2180 is required). A link costs the line integral of the multiplier, sampled once per cell. The MST minimizes cost over Delaunay edges plus 10 nearest neighbours per point; this contains the Euclidean MST, so `alpha = 1` is the Euclidean formulation. Extra edges are ranked by cost. `C` is cost normalized by the terminal-only cost-MST, and `C_km` is equivalent new-line km. `D` and `FT` are unchanged. `visualize` also draws `corridor.png`, which re-routes each link along its least-cost raster path for display only, and writes `corridor.json`.
 
-Speed for one process is about 105 evaluations/s on `poland_stations_30` and 179 on `poland_stations_15` (Phase 1: 252 / 465). It drops to about 70 / 90 with eight runs in parallel.
+Speed for one process is about 105 evaluations/s on `poland_stations_30` and 179 on `poland_stations_15` (Euclidean: 252 / 465). It drops to about 70 / 90 with eight runs in parallel.
 
 **Regression:** with `alpha = 1`, all 20,000 evaluations of seed-42 runs on both station instances match `--problem euclidean` to within 2e-15, with identical final results.
 
-**Alpha sweep** (seed 42, 20k evaluations). `J_own` is the corridor objective, and `J_geo` is the geometric Phase 1 objective from `grzybki compare`. Overlap is the share of FGO length near track; the random control is 41–42% at 5 km against the full network.
+**Alpha sweep** (seed 42, 20k evaluations). `J_own` is the corridor objective, and `J_geo` is the geometric Euclidean objective from `grzybki compare`. Overlap is the share of FGO length near track; the random control is 41–42% at 5 km against the full network.
 
 | Run | alpha | J_own | J_geo | C eq-km | length km | within 2 km of any rail | within 5 km of any rail | within 5 km of reference |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

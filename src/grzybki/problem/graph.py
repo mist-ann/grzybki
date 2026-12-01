@@ -125,8 +125,8 @@ def build_network(
     ``costs`` is an optional symmetric ``(N, N)`` matrix of construction costs.
     The MST then minimizes cost over the pairs with a finite entry, which
     must include every Delaunay edge, and extra edges are ranked by cost.
-    Edge ``length`` stays Euclidean. Without ``costs`` everything is
-    Euclidean, as in Phase 1.
+    Edge ``length`` stays Euclidean. Without ``costs`` the problem is the
+    plain Euclidean one.
     ``delaunay`` passes precomputed ``delaunay_edges(points)``.
     """
     points = np.asarray(points, dtype=float)

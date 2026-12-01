@@ -82,7 +82,7 @@ def parse_values(raw: str, cast: type) -> list[Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Benchmark and sensitivity harness for Phase 1 FGO runs."
+        description="Benchmark and sensitivity harness for Euclidean FGO runs."
     )
     parser.add_argument(
         "--instances",

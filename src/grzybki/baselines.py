@@ -1,4 +1,4 @@
-"""FGO and baseline optimizers under one evaluation budget (Phase 2F).
+"""FGO and baseline optimizers under one evaluation budget.
 
 Every algorithm sees the objective through ``BudgetedObjective``, which counts
 evaluations, stops at the budget and records the best-so-far curve, so the

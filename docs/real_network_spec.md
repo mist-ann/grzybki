@@ -1,8 +1,8 @@
-# Phase 2 specification
+# Real-network specification
 
-This document states what the Phase 2 code computes: every formulation, metric, default and departure from
-[PHASE2_PLAN.md](PHASE2_PLAN.md). Phase 1 (the FGO operators, the Euclidean decoder and `C`/`D`/`FT`/`J`) is
-specified in [algorithm_spec.md](algorithm_spec.md); data sources and licences are in [data.md](data.md);
+This document states what the real-network code computes: every formulation, metric, default and departure from
+[real_network_notes.md](real_network_notes.md). The Euclidean formulation (the FGO operators, the Euclidean decoder
+and `C`/`D`/`FT`/`J`) is specified in [algorithm_spec.md](algorithm_spec.md); data sources and licences are in [data.md](data.md);
 numbers are in [results.md](results.md).
 
 ## 1. Common ground
@@ -22,7 +22,7 @@ numbers are in [results.md](results.md).
 
 ## 2. Formulations
 
-### 2.1 Euclidean (`kind = "euclidean"`, Phase 1)
+### 2.1 Euclidean (`kind = "euclidean"`)
 
 The solution vector is `x = (x1, y1, ..., xK, yK, theta) ∈ [0, 1]^(2K+1)`, with `K = n - 2` by default. The decoder:
 
@@ -32,7 +32,7 @@ The solution vector is `x = (x1, y1, ..., xK, yK, theta) ∈ [0, 1]^(2K+1)`, wit
 
 `C` is total length.
 
-### 2.2 Corridor-aware Steiner network (`kind = "corridor"`, plan formulation A)
+### 2.2 Corridor-aware Steiner network (`kind = "corridor"`, formulation A)
 
 The encoding and normalized frame are the same as 2.1, and EPSG:2180 is required. Only the construction cost of a
 straight link changes:
@@ -63,9 +63,8 @@ cost(u, v) = ∫ c(p) ds,   c(p) = alpha if p is within radius of rail track, el
 
 ### 2.3 Not implemented
 
-- **Formulation B (existing-network upgrades and closures, plan 2D)** and its Pareto analysis: skipped by
-  decision.
-- **Extra cost layers (land use, water, Natura 2000, DEM; plan commit 32):** not built. The plan recommends
+- **Formulation B (existing-network upgrades and closures, 2D)** and its Pareto analysis: skipped by decision.
+- **Extra cost layers (land use, water, Natura 2000, DEM; commit 32):** not built. The notes recommend
   rail-only results, and those layers need large external datasets.
 
 ## 3. Real network
@@ -134,14 +133,14 @@ about 180 km is still counted twice.
   Wilcoxon signed-rank test (two-sided) per instance and formulation, without multiple-comparison correction;
   with 10 pairs, the smallest attainable p is 0.002.
 
-## 5. Departures from PHASE2_PLAN.md
+## 5. Departures from real_network_notes.md
 
-| Plan | Implementation | Why |
+| Design | Implementation | Why |
 | --- | --- | --- |
 | Cluster junctions within 30 m to merge parallel tracks | Project junctions onto same-line tracks, plus a corridor end-joining step | Separately mapped tracks rarely share junctions |
 | Populations from GUS | GeoNames | Already used by the pipeline; some values are rounded |
-| Steiner points span the raster extent | Steiner points use the run's normalized frame | Makes `alpha = 1` exactly Phase 1 |
+| Steiner points span the raster extent | Steiner points use the run's normalized frame | Makes `alpha = 1` exactly the Euclidean formulation |
 | Cost MST over all pairs | Delaunay plus 10 nearest neighbours (all pairs optional) | Speed: ~105 evals/s on 30 stations |
 | `alpha` baked into the raster | Distance raster; `alpha` and radius are run options | `alpha` sweeps need no rebuild |
-| GTFS station importance | Not used | Optional in the plan |
+| GTFS station importance | Not used | Optional in the notes |
 | 2D, Pareto front, extra cost layers, PSO baseline | Not implemented | Skipped or optional |

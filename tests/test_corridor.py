@@ -103,7 +103,7 @@ def geo_surface() -> CostSurface:
     return build_cost_surface(rail, cell_m=2000.0, margin_m=20000.0)
 
 
-def test_alpha_one_reproduces_phase_1() -> None:
+def test_alpha_one_reproduces_euclidean_formulation() -> None:
     pytest.importorskip("pyproj")
     from grzybki.problem.corridor import CorridorProblem
 

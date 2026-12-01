@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the Phase 2F experiment matrix in parallel, one JSON per cell.
+"""Run the real-network experiment matrix in parallel, one JSON per cell.
 
 Cells already present in the output directory are skipped, so an interrupted
 run can be resumed. See ``grzybki.experiments.default_matrix`` for the matrix

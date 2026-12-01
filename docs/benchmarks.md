@@ -1,10 +1,10 @@
 # Benchmarks and sensitivity
 
-These measurements are from the Phase 1 idealized decoder. They are indicative, not a performance guarantee.
+These measurements are from the Euclidean idealized decoder. They are indicative, not a performance guarantee.
 
 Last re-measured on 2026-11-15, after two changes:
 - isotropic coordinate normalization, which changes `J` slightly (see `docs/algorithm_spec.md` §1);
-- SciPy-based metrics (prerequisite P3 in `docs/PHASE2_PLAN.md`).
+- SciPy-based metrics (prerequisite P3 in `docs/real_network_notes.md`).
 
 Numbers from before both changes are kept at the end for comparison.
 

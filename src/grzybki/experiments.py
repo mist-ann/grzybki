@@ -1,4 +1,4 @@
-"""Phase 2F experiment matrix: formulations x instances x algorithms x seeds."""
+"""Real-network experiment matrix: formulations x instances x algorithms x seeds."""
 
 from __future__ import annotations
 

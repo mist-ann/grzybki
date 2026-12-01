@@ -41,7 +41,7 @@ class DecodedNetwork:
 
 @dataclass
 class NetworkProblem:
-    """Phase 1 idealized Euclidean Steiner network (``kind="euclidean"``)."""
+    """Idealized Euclidean Steiner network (``kind="euclidean"``)."""
 
     kind: ClassVar[str] = "euclidean"
 

@@ -1,7 +1,7 @@
 # grzybki — results
 
-Everything produced for Phase 2, in one place. The written analysis with all tables is
-[`docs/results.md`](../docs/results.md); the specification is [`docs/phase2_spec.md`](../docs/phase2_spec.md).
+Everything produced for the real-network work, in one place. The written analysis with all tables is
+[`docs/results.md`](../docs/results.md); the specification is [`docs/real_network_spec.md`](../docs/real_network_spec.md).
 
 ## Contents
 
