@@ -167,10 +167,10 @@ Przykład:
 
 Znaczenie elementów:
 
-- pierwsze `2K` liczb określa położenie punktów Steिनera,
+- pierwsze `2K` liczb określa położenie punktów Steinera,
 - ostatnia liczba `theta` określa liczbę dodatkowych krawędzi.
 
-Punkty Steिनera są sztucznymi węzłami pośrednimi. Nie reprezentują konkretnych miast ani stacji.
+Punkty Steinera są sztucznymi węzłami pośrednimi. Nie reprezentują konkretnych miast ani stacji.
 
 ---
 
@@ -178,12 +178,12 @@ Punkty Steिनera są sztucznymi węzłami pośrednimi. Nie reprezentują konk
 
 Dekoder w `decoder.py` zamienia wektor na rzeczywisty graf.
 
-## Krok 1 — połączenie terminali i punktów Steिनera
+## Krok 1 — połączenie terminali i punktów Steinera
 
 Powstaje zbiór:
 
 ```text
-Q = terminale + punkty Steिनera
+Q = terminale + punkty Steinera
 ```
 
 ## Krok 2 — minimalne drzewo rozpinające
@@ -216,7 +216,7 @@ Przykładowo:
 
 ## Krok 5 — usunięcie niepotrzebnych punktów
 
-Jeżeli punkt Steिनera ma stopień równy 1, jest usuwany.
+Jeżeli punkt Steinera ma stopień równy 1, jest usuwany.
 
 Terminale nigdy nie są usuwane.
 
@@ -400,7 +400,7 @@ Najważniejsze ustawienia:
 |---|---:|---|
 | `population` | 30 | liczba osobników |
 | `max-evals` | 20 000 | maksymalna liczba ocen |
-| `K` | `n - 2` | liczba punktów Steिनera |
+| `K` | `n - 2` | liczba punktów Steinera |
 | `M` | 0.6 | próg eksploracji |
 | `Ep` | 0.7 | prawdopodobieństwo dodatkowej eksploracji |
 | `R` | 0.9 | próg ruchu w stronę najlepszego |
@@ -596,7 +596,7 @@ Linie referencyjne są tylko nakładką wizualną. Nie wpływają na funkcję ce
 Moduły w katalogu `viz` pozwalają przedstawić:
 
 - terminale,
-- punkty Steिनera,
+- punkty Steinera,
 - krawędzie MST,
 - dodatkowe krawędzie,
 - granicę Polski,
@@ -695,7 +695,7 @@ Cały proces wygląda tak:
 1. Wczytaj miasta
 2. Przelicz współrzędne na płaszczyznę
 3. Utwórz losową populację wektorów
-4. Z każdego wektora wyznacz punkty Steिनera
+4. Z każdego wektora wyznacz punkty Steinera
 5. Zbuduj MST i dodatkowe krawędzie
 6. Oblicz C, D i FT
 7. Oblicz J

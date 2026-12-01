@@ -201,9 +201,7 @@ def write_rows(stem: Path, rows: list[dict[str, Any]]) -> None:
     import csv
 
     headers = list(rows[0])
-    lines = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
-    lines += ["| " + " | ".join(str(r[h]) for h in headers) + " |" for r in rows]
-    stem.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    stem.with_suffix(".md").write_text(table(rows) + "\n", encoding="utf-8")
     with stem.with_suffix(".csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=headers)
         writer.writeheader()

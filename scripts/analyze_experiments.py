@@ -285,9 +285,7 @@ def write_table(stem: Path, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
     headers = list(rows[0])
-    markdown = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
-    markdown += ["| " + " | ".join(str(row[h]) for h in headers) + " |" for row in rows]
-    stem.with_suffix(".md").write_text("\n".join(markdown) + "\n", encoding="utf-8")
+    stem.with_suffix(".md").write_text(markdown(rows) + "\n", encoding="utf-8")
     import csv
 
     with stem.with_suffix(".csv").open("w", encoding="utf-8", newline="") as handle:

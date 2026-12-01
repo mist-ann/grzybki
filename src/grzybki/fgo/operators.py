@@ -109,7 +109,6 @@ def exploitation_candidate(
     Ep: float = 0.7,
     R: float = 0.9,
 ) -> np.ndarray:
-    tau = _tau(t, t_max)
     dimension = S_i.size
     Ec = (rng.random(dimension) - 0.5) * rng.random() * (S_a - S_b)
     if rng.random() < rng.random():
@@ -139,7 +138,6 @@ def branching_candidate(
     t: int,
     t_max: int,
 ) -> np.ndarray:
-    tau = _tau(t, t_max)
     share = normalized_fitness(fitness)[index]
     E_L = 1.0 + np.exp(share) * float(rng.random() < rng.random())
     r5 = rng.random()

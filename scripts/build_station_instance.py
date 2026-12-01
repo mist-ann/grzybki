@@ -25,8 +25,6 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-import numpy as np
-
 from grzybki.problem.instance import Instance, Terminal
 from grzybki.rail.stations import load_stations, pick_main_station
 
