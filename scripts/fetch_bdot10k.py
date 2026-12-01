@@ -106,7 +106,7 @@ def main() -> None:
     print(ATTRIBUTION)
     print(
         "Note: the default WFS layer is the county index. Railway geometry is "
-        "distributed in county BDOT10k packages; see docs/data.md."
+        "distributed in county BDOT10k packages."
     )
 
 

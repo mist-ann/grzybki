@@ -81,7 +81,7 @@ def build_instance(
         source=(
             f"Stations: OpenStreetMap railway=station via Overpass "
             f"(OSM data {osm_timestamp}). Populations: GeoNames Poland dump, "
-            f"retrieved {retrieved}. See docs/data.md."
+            f"retrieved {retrieved}."
         ),
         license=(
             f"Station coordinates {OSM_ATTRIBUTION}; populations "

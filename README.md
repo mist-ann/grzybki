@@ -61,7 +61,7 @@ The objective is:
 J = w1 * C / C_MST + w2 * D / D_MST + w3 * (1 - FT)
 ```
 
-Defaults are `(w1, w2, w3) = (0.4, 0.4, 0.2)`. The terminal-only MST has `J = 1`; lower values are better. For geographic instances, metrics also report the network length in kilometres (`C_km`). See [docs/algorithm_spec.md](docs/algorithm_spec.md) for formulas, draw order, and documented deviations.
+Defaults are `(w1, w2, w3) = (0.4, 0.4, 0.2)`. The terminal-only MST has `J = 1`; lower values are better. For geographic instances, metrics also report the network length in kilometres (`C_km`).
 
 ## CLI
 
@@ -189,9 +189,9 @@ OSM data is © OpenStreetMap contributors and available under ODbL 1.0. BDOT10k 
 The experiment matrix compares FGO with differential evolution and random search under the same budget, on the station instances, for the Euclidean and corridor formulations, over 10 seeds:
 
 ```bash
-python3 scripts/run_experiments.py --workers 16   # 160 runs, one JSON each in results/experiments/cells/ (~40 min on 16 cores)
-python3 scripts/analyze_experiments.py            # tables, Wilcoxon tests, figures, maps, docs/results.md
-python3 scripts/collect_results.py                # data summaries, single-run gallery, results/README.md
+python3 scripts/run_experiments.py --workers 16   # 160 runs, one JSON each in runs/collected/experiments/cells/ (~40 min on 16 cores)
+python3 scripts/analyze_experiments.py            # tables, Wilcoxon tests, figures, maps, runs/results.md
+python3 scripts/collect_results.py                # data summaries, single-run gallery, runs/collected/README.md
 ```
 
 ## Benchmarks
@@ -202,7 +202,7 @@ python3 scripts/benchmark.py \
   --out runs/benchmark_20k.json
 ```
 
-On the development machine, the default 20,000-evaluation budget takes about 36 s for `poland_15` and 85 s for `poland_30`. Use `--max-evals 2000` while iterating, and `--repeat` or `--sweep` for sensitivity studies. See [docs/benchmarks.md](docs/benchmarks.md) for measured runtimes, the `M` sensitivity sweep, and recommended settings.
+On the development machine, the default 20,000-evaluation budget takes about 36 s for `poland_15` and 85 s for `poland_30`. Use `--max-evals 2000` while iterating, and `--repeat` or `--sweep` for sensitivity studies. The benchmark also reports runtimes for the `M` sensitivity sweep.
 
 ## Repository layout
 
@@ -218,9 +218,8 @@ src/grzybki/
 data/instances/        # fetched Poland ladder and synthetic terminal sets
 scripts/               # OSM/BDOT10k fetchers, rail graph build, benchmark harness
 tests/                 # pytest suite
-docs/                  # algorithm, data, and benchmark documentation
 ```
 
 ## License
 
-Code is released under the MIT License. Data files retain their own licenses and attribution requirements; see [docs/data.md](docs/data.md).
+Code is released under the MIT License. Data files retain their own licenses and attribution requirements.

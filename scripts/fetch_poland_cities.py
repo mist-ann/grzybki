@@ -120,7 +120,7 @@ def write_instance(rows: list[dict], size: int, out_dir: Path) -> Path:
         ),
         "source": (
             "GeoNames Poland dump (PL.zip), download.geonames.org, retrieved "
-            "2026-11-17; see docs/data.md"
+            "2026-11-17"
         ),
         "license": "CC-BY-4.0 (GeoNames); attribution required.",
         "crs": "EPSG:4326",
